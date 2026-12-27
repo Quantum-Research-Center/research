@@ -8,4 +8,6 @@ __pycache__/
 /*/*/index.html
 /*/*/*/index.html
 /qrc.json
+/part.json
+/sitemap.xml
 /_site/
