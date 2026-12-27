@@ -35,7 +35,7 @@ THEOREM_SECTIONS = [('statement', 'The theorem'), ('proof', 'The proof'), ('disc
 # The field of the quantum map each research category belongs to.
 FIELDS = {'foundations-of-quantum-mechanics': 'quantum-mechanics', 'quantum-computation': 'quantum-computing',
           'quantum-information': 'quantum-information', 'quantum-technology': 'quantum-technology'}
-SERVED = {'.html', '.css', '.svg', '.json'}
+SERVED = {'.html', '.css', '.svg', '.json', '.js'}
 
 
 def esc(value):
@@ -432,7 +432,7 @@ def publish(target, outputs):
     target = Path(target)
     if target.exists():
         shutil.rmtree(target)
-    files = [ROOT / name for name in outputs] + [ROOT / 'research.css', ROOT / 'qrc.json'] + sorted((ROOT / 'assets').glob('*'))
+    files = [ROOT / name for name in outputs] + [ROOT / 'research.css', ROOT / 'script.js', ROOT / 'qrc.json'] + sorted((ROOT / 'assets').glob('*'))
     for path in files:
         if path.is_file() and path.suffix in SERVED:
             (target / path.relative_to(ROOT)).parent.mkdir(parents=True, exist_ok=True)
