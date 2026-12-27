@@ -1,0 +1,50 @@
+# Every push to main builds the research pages inside the site's frame and publishes them with GitHub Pages, which
+# serves them at quantumresearch.center/research/. The frame (bar, styles, MathJax, field colours) and the quantum
+# map's places are read from the live site; the daily run picks up changes to them. The tests run after the build
+# and before publishing, so a failing change is never published. The build uses only the Python standard library.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "29 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      QRC_SHELL: https://quantumresearch.center/assets/shell.json
+      QRC_PLACES: https://quantumresearch.center/quantum-map/data/places.json
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Build inside the live site's frame
+        run: python3 build.py --publish _site
+      - name: Tests
+        run: python3 -m unittest discover -s tests
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

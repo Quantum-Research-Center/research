@@ -1,2 +1,53 @@
-# research
-Quantum Research
+# Research
+
+The research of the [Quantum Research Center](https://quantumresearch.center), served at
+[quantumresearch.center/research/](https://quantumresearch.center/research/), the address research has always had.
+
+Each research question is developed as a model, a worked calculation, and an account of what is established and what is not.
+Each names the places of the quantum map it concerns. The front page presents the questions as dossiers, field by field.
+Theorem of the Day, the Center's project repositories, student contributions and the bibliography are kept here too.
+
+## Layout
+
+| Path | What it holds |
+|---|---|
+| `research.json` | the research questions by category, and the papers they cite |
+| `content/research/` | each question's manuscript: the question, the mathematics, known results, the frontier, the next investigation |
+| `theorems.json`, `content/theorems/` | Theorem of the Day: each entry's statement, proof, new result and worked check |
+| `projects.json` | the organization's project repositories: question, description, the places of the map each works on |
+| `students.json`, `templates/student.json` | student contributions, and the template for a new entry (`templates/README.md`) |
+| `places.json` | the places of the quantum map each question page concerns |
+| `redirects.json` | old research addresses and where their content is now |
+| `assets/`, `scripts/research_figures.py` | the questions' plots, and the optional script that redraws them (NumPy, Matplotlib) |
+| `research.css`, `templates/reader.html.in` | the dossier styles and the reading-page template |
+| `frame.py`, `site_navigation.py`, `site_logo.py`, `asset_versions.py` | the site's frame round every page (see below) |
+| `build.py` | writes every page and `qrc.json`; `--publish _site` copies what is served |
+| `tests/` | `python3 -m unittest discover -s tests` |
+
+## How this repository joins the site
+
+The site and this repository share a few published files and nothing else.
+
+- **From the site.** `frame.py` reads two files: the frame, `assets/shell.json` (the bar, the footer, MathJax, the six fields and
+  their colours, the versions of the site's shared scripts and stylesheets), and the quantum map's places,
+  `quantum-map/data/places.json`. It reads them from a checkout of the site beside this one (`../quantumresearchcenter`), else from
+  the live site.
+- **To the site.** `build.py` writes `qrc.json`: every page served here with the places it concerns, and the projects with the places
+  they work on. The site keeps a copy (`content/components/research.json`, refreshed by
+  `python3 scripts/components.py fetch research`). It uses that copy for:
+  - the map's research layer and project areas;
+  - the research pages listed on place cards;
+  - its sitemap;
+  - its link checks.
+
+## Building and previewing
+
+```sh
+python3 build.py
+python3 -m unittest discover -s tests
+```
+
+The build uses only the Python standard library. To see the pages inside the site, run `python3 scripts/components.py link research`
+in the site's checkout. That links this repository in as the site's `research/`, so a local server at the site's root serves both.
+
+Code is under the Apache License 2.0 (`LICENSE`).

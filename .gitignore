@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+
+# Build output: python3 build.py writes every page and the manifest beside the sources.
+/index.html
+/list.html
+/*/index.html
+/*/*/index.html
+/*/*/*/index.html
+/qrc.json
+/_site/

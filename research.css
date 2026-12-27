@@ -1,0 +1,21 @@
+/* Research: the questions and projects as dossiers, field by field. Plain: no boxes or shadows; the only colour is the
+   field's, on the dot before each field's name, as the quantum map colours its six fields. */
+.research-intro{max-width:46rem}
+.research-field{margin:40px 0 0}
+.research-field>h2{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.research-field>h2::before{content:"";width:12px;height:12px;border-radius:50%;flex:none;background:var(--field,var(--muted))}
+.research-field-summary{max-width:46rem;margin:0 0 14px;color:var(--ink-soft)}
+.research-dossiers{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:22px 34px}
+.research-dossier h3{margin:0 0 4px;font-size:1.08rem;line-height:1.35}
+.research-dossier p{margin:0 0 6px;max-width:40rem}
+.research-dossier .project-question{font-style:italic}
+.research-dossier .project-places,.research-reading-note+.project-places{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font:13.5px/1.5 var(--sans)}
+.research-dossier .contribution-outputs{margin:4px 0 0}
+.research-more{margin-top:44px;padding-top:20px;border-top:1px solid var(--line)}
+.research-more h2{margin-top:0}
+.research-more ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 24px}
+.research-more span{display:block;font:13.5px/1.45 var(--sans,system-ui);color:var(--muted);margin-top:2px}
+@media (max-width:760px){
+  .research-more ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .research-dossiers{grid-template-columns:1fr}
+}
