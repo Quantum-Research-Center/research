@@ -50,9 +50,21 @@ class ResearchPages(unittest.TestCase):
         self.assertEqual(redirects['quantum-information/channel-capacities/index.html'],'quantum-information/channel-capacity/index.html')
     def test_front_page_lists_every_category_and_question(self):
         builder.check(self.output)
-        landing=self.output['index.html']  # the questions as dossiers, field by field
+        landing=self.output['index.html']  # an index of the questions, field by field
         for item in builder.records(self.book):
             self.assertIn('href="'+item['_path']+'"',landing)
+    def test_front_page_leads_with_every_project(self):
+        landing=self.output['index.html']
+        self.assertLess(landing.index('id="projects"'),landing.index('id="questions"'))
+        lead=landing[landing.index('id="projects"'):landing.index('id="questions"')]
+        self.assertNotIn('map/places',lead)  # the projects stand on their own objectives
+        projects=json.loads((ROOT/'projects.json').read_text())['projects']
+        for project in projects:
+            self.assertIn('id="'+project['repo']+'"',self.output['projects/index.html'])
+            if project.get('theme'):
+                self.assertIn('id="'+project['repo']+'"',lead)
+                self.assertIn(builder.esc(project['objective']),lead)
+        self.assertEqual(lead.count('class="project-figure"'),sum(1 for p in projects if p.get('theme')))
 
 class WorkedMathematics(unittest.TestCase):
     def test_decoherence_purity(self):

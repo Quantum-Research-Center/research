@@ -53,6 +53,13 @@ class ResearchTree(unittest.TestCase):
         self.assertIn('href="../index.html"',output[target])
         self.assertIn('aria-label="Breadcrumb"',output[target])
         self.assertRegex(output[target],r'href="../../../../styles\.css\?v=[0-9a-f]+"')
+    def test_breadcrumbs_start_at_research(self):
+        output=render(self.book)
+        self.assertNotIn('class="breadcrumbs',output['index.html'])
+        for name,page in output.items():
+            if name=='index.html' or 'http-equiv="refresh"' in page:continue
+            first=page.split('aria-label="Breadcrumb"><ol><li>',1)[1].split('</li>',1)[0]
+            self.assertEqual(first,'<a href="'+builder.relative('index.html',name)+'">Research</a>',name)
     def test_same_slug_in_different_branches(self):
         child=copy.deepcopy(self.book['categories'][0]['children'][0])
         self.book['categories'][1]['children'].append(child)

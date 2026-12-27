@@ -1,10 +1,46 @@
 {
   "org": "https://github.com/Quantum-Research-Center",
   "site": "https://quantumresearch.center",
+  "themes": [
+    {
+      "id": "theory",
+      "title": "What quantum theory assumes and forbids",
+      "summary": "A theory shows its character in what it rules out. Quantum mechanics rests on a few assumptions, and from them follow limits that no ingenuity can overcome. Whoever tests those limits is also part of the world the theory describes."
+    },
+    {
+      "id": "systems",
+      "title": "What quantum systems can do",
+      "summary": "What cannot be copied can still be moved, shared and sustained. Entanglement belongs to a whole and to none of its parts, and cold matter can behave as a single quantum state."
+    },
+    {
+      "id": "beyond",
+      "title": "Beyond quantum theory",
+      "summary": "The distance between what is and what can be known is not peculiar to quantum physics. A proof, an agent and an asteroid are each known only through what can be derived, done or seen."
+    }
+  ],
   "projects": [
     {
-      "title": "No-go atlas",
+      "title": "Quantum foundations",
+      "repo": "foundations",
+      "theme": "theory",
+      "objective": "The postulates of quantum theory are easy to state and hard to justify. Take each away in turn and see what kind of world is left: this is how to tell what nature requires from what is only our way of describing it.",
+      "description": "A map of the mathematical foundations of quantum information, from inner products and distances to the assumptions behind quantum mechanics.",
+      "website": true,
+      "places": [
+        "hilbert-space",
+        "inner-product",
+        "state-vectors",
+        "observables",
+        "born-rule",
+        "tensor-product",
+        "time-evolution"
+      ]
+    },
+    {
+      "title": "Quantum impossibilities",
       "repo": "impossibilities",
+      "theme": "theory",
+      "objective": "Some things cannot be done, however good the instrument. Behind each such limit lies a deeper question: whether it belongs to nature, to the assumptions we brought, or only to what we have so far failed to imagine.",
       "question": "Which tasks does quantum theory forbid, and how firmly is each limit established?",
       "description": "An interactive map of impossibility results in quantum computing, quantum information and generalised probabilistic theories, from no-cloning and Bell's theorem to quantum bit commitment and the computability of channel capacity. Each result is marked as established, partly settled, conjectured, open or refuted.",
       "website": true,
@@ -24,8 +60,23 @@
       ]
     },
     {
+      "title": "Consciousness and quantum mechanics",
+      "repo": "consciousness",
+      "theme": "theory",
+      "objective": "Every measurement we know of ends in someone’s experience, yet the equations do not say where the quantum description should stop. What an observer is, and whether consciousness has any part in physics, remains to be understood.",
+      "description": "A research map of the role of observers in quantum measurement and proposed links between quantum mechanics and consciousness.",
+      "website": true,
+      "places": [
+        "quantum-mind",
+        "von-neumann-wigner-interpretation",
+        "measurement-problem"
+      ]
+    },
+    {
       "title": "Quantum experiments",
       "repo": "quantumexperiments",
+      "theme": "systems",
+      "objective": "An entangled state has to be brought about, by some arrangement of light. To know which states can be made, and why, is to understand entanglement from the maker’s side, even when a computer finds the arrangement before we can explain it.",
       "question": "How are experiments that build entangled photonic states represented, designed by computers, and bounded by theory?",
       "description": "A map of the claims in this field, each linked to the publications behind it and marked as settled, partly settled or open.",
       "website": true,
@@ -38,23 +89,10 @@
       ]
     },
     {
-      "title": "Quantum foundations",
-      "repo": "foundations",
-      "description": "A map of the mathematical foundations of quantum information, from inner products and distances to the assumptions behind quantum mechanics.",
-      "website": true,
-      "places": [
-        "hilbert-space",
-        "inner-product",
-        "state-vectors",
-        "observables",
-        "born-rule",
-        "tensor-product",
-        "time-evolution"
-      ]
-    },
-    {
       "title": "Quantum teleportation",
       "repo": "teleportation",
+      "theme": "systems",
+      "objective": "A quantum state can vanish in one place and appear in another without anyone learning what it was. The task is to understand what is carried across, what it costs, and how nearly perfect the passage can be.",
       "description": "A map of teleportation protocols, the experiments that implement them and the benchmarks used to judge how well they transfer a quantum state.",
       "website": true,
       "places": [
@@ -67,6 +105,8 @@
     {
       "title": "Superconductivity",
       "repo": "superconducting",
+      "theme": "systems",
+      "objective": "Below a certain temperature, countless electrons move as one and current flows without loss. What binds them, what sets that temperature, and whether nature forbids it at ordinary warmth and pressure are the questions that matter here.",
       "description": "A map of theories of superconductivity, the search for new materials and the limits on their performance.",
       "website": true,
       "places": [
@@ -77,19 +117,18 @@
       ]
     },
     {
-      "title": "Consciousness and quantum mechanics",
-      "repo": "consciousness",
-      "description": "A research map of the role of observers in quantum measurement and proposed links between quantum mechanics and consciousness.",
-      "website": true,
-      "places": [
-        "quantum-mind",
-        "von-neumann-wigner-interpretation",
-        "measurement-problem"
-      ]
+      "title": "Type theory",
+      "repo": "types",
+      "theme": "beyond",
+      "objective": "When a proposition is a type, its proof is a program, and to know that something is true is to be able to construct it. The search is for how far such reasoning reaches: what it can express, what it can decide, and what escapes it.",
+      "scope": "other",
+      "website": true
     },
     {
       "title": "Agents",
       "repo": "agents",
+      "theme": "beyond",
+      "objective": "An agent must act in a world it sees only in part. The deeper problem is what it means for a machine to reason, to pursue an end and to act with others, and how such abilities could be proved rather than presumed.",
       "description": "A directory of research on artificial agents, including mathematical reasoning, collaboration between agents and evaluation methods.",
       "website": true,
       "scope": "other"
@@ -97,14 +136,11 @@
     {
       "title": "Asteroid research",
       "repo": "asteroid",
+      "theme": "beyond",
+      "objective": "To most telescopes an asteroid is a moving point of light. From that point we infer an orbit, a shape, a spin and a composition, and must ask at each step how much was seen and how much was supposed.",
       "question": "How are small bodies observed, modelled and interpreted?",
       "description": "A structured guide by Mithilesh Kumar and Upasana Rai, with a searchable web edition generated from the book manuscript.",
       "website": true,
-      "scope": "other"
-    },
-    {
-      "title": "Type theory",
-      "repo": "types",
       "scope": "other"
     },
     {

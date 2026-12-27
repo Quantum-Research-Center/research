@@ -4,8 +4,8 @@ The research of the [Quantum Research Center](https://quantumresearch.center), s
 [quantumresearch.center/research/](https://quantumresearch.center/research/), the address research has always had.
 
 Each research question is developed as a model, a worked calculation, and an account of what is established and what is not.
-Each names the places of the quantum map it concerns. The front page presents the questions as dossiers, field by field.
-Theorem of the Day, the Center's project repositories, student contributions and the bibliography are kept here too.
+Each names the places of the quantum map it concerns. The front page leads with the Center's projects, each with its central objective and a figure of its main idea, then indexes the questions.
+Theorem of the Day, student contributions and the bibliography are kept here too.
 
 ## Layout
 
@@ -14,7 +14,8 @@ Theorem of the Day, the Center's project repositories, student contributions and
 | `research.json` | the research questions by category, and the papers they cite |
 | `content/research/` | each question's manuscript: the question, the mathematics, known results, the frontier, the next investigation |
 | `theorems.json`, `content/theorems/` | Theorem of the Day: each entry's statement, proof, new result and worked check |
-| `projects.json` | the organization's project repositories: question, description, the places of the map each works on |
+| `projects.json` | the organization's project repositories: theme, central objective, description, and the places the site's map shows each at |
+| `project_figures.py` | the figure of each project on the front page; a project with a theme needs one |
 | `students.json`, `templates/student.json` | student contributions, and the template for a new entry (`templates/README.md`) |
 | `places.json` | the places of the quantum map each question page concerns |
 | `redirects.json` | old research addresses and where their content is now |

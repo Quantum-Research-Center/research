@@ -26,15 +26,13 @@ sys.path.insert(0, str(ROOT))
 import frame  # noqa: E402
 from asset_versions import version_assets  # noqa: E402
 from page_template import fill  # noqa: E402
+from project_figures import figure  # noqa: E402
 from site_logo import site_logo  # noqa: E402
 from site_navigation import site_crumbs, site_navigation  # noqa: E402
 
 TEMPLATE = ROOT / 'templates/reader.html.in'
 THEOREM_HOME = 'theorem-of-the-day/index.html'
 THEOREM_SECTIONS = [('statement', 'The theorem'), ('proof', 'The proof'), ('discovery', 'New result'), ('check', 'Worked check')]
-# The field of the quantum map each research category belongs to.
-FIELDS = {'foundations-of-quantum-mechanics': 'quantum-mechanics', 'quantum-computation': 'quantum-computing',
-          'quantum-information': 'quantum-information', 'quantum-technology': 'quantum-technology'}
 SERVED = {'.html', '.css', '.svg', '.json', '.js', '.xml'}
 
 
@@ -296,46 +294,38 @@ def render(book):
     page(source, 'Students and contributions', body + '</section>', [('contributions', 'Student contributions')],
          description='Student projects, papers, and documented contributions to work at the Center.')
 
-    # Projects: each repository as a dossier, grouped by the field it works in most.
+    # Projects: each repository with its objective, by theme.
     projects = load('projects.json')
     source = 'projects/index.html'
+    themes = projects['themes']
+    for p in projects['projects']:
+        if not re.fullmatch(r'[A-Za-z0-9._-]+', p['repo']):
+            raise ValueError('Unsupported repository name: ' + p['repo'])
+        if p.get('theme') and (p['theme'] not in {t['id'] for t in themes} or not p.get('objective')):
+            raise ValueError('A project with a theme needs a known theme and an objective: ' + p['repo'])
+    in_theme = lambda tid: [p for p in projects['projects'] if p.get('theme') == tid]
+
+    def project_home(p):
+        return f"{projects['site']}/{p['repo']}/" if p.get('website') else f"{projects['org']}/{p['repo']}"
+
+    def project_links(p):
+        links = ([('Open the project', project_home(p))] if p.get('website') else []) + [('Repository on GitHub', f"{projects['org']}/{p['repo']}")]
+        return '<ul class="contribution-outputs">' + ''.join(f'<li><a href="{esc(u)}">{label}</a></li>' for label, u in links) + '</ul>'
 
     def project(p):
-        repo = p['repo']
-        if not re.fullmatch(r'[A-Za-z0-9._-]+', repo):
-            raise ValueError('Unsupported repository name: ' + repo)
-        ids = [pid for pid in p.get('places', []) if pid in places or pid in fields]
-        out = f'<li class="research-dossier" id="{esc(repo)}"><h3>{esc(p["title"])}</h3>'
-        out += f'<p class="project-question">{esc(p["question"])}</p>' if p.get('question') else ''
-        out += f'<p>{esc(p["description"])}</p>' if p.get('description') else ''
-        out += concerns(source, ids, 'Works on') if p.get('scope') != 'other' else ''
-        out += f'<p class="contribution-meta">{esc(p["status"])}</p>' if p.get('status') else ''
-        links = ([('Open the project', f"{projects['site']}/{repo}/")] if p.get('website') else []) + [('Repository on GitHub', f"{projects['org']}/{repo}")]
-        return out + '<ul class="contribution-outputs">' + ''.join(f'<li><a href="{esc(u)}">{label}</a></li>' for label, u in links) + '</ul></li>'
-
-    def field_of(p):
-        from collections import Counter
-        tally = Counter(pid if pid in fields else places.get(pid, {}).get('field') for pid in p.get('places', []))
-        tally.pop(None, None)
-        return tally.most_common(1)[0][0] if tally and p.get('scope') != 'other' else None
-    groups = {}
-    for p in projects['projects']:
-        groups.setdefault(field_of(p), []).append(p)
+        return (f'<li class="research-dossier" id="{esc(p["repo"])}"><h3>{esc(p["title"])}</h3>'
+                + (f'<p>{esc(p["objective"])}</p>' if p.get('objective') else '')
+                + (f'<p>{esc(p["description"])}</p>' if p.get('description') else '')
+                + (f'<p class="contribution-meta">{esc(p["status"])}</p>' if p.get('status') else '') + project_links(p) + '</li>')
     body = (site_crumbs(source, 'Projects') + '<header class="title-page"><p class="kicker">Research projects</p><h1>Projects</h1>'
-            '<p class="subtitle">Interactive maps and guides developed at the Center, each in its own open repository, with the places of the '
-            'quantum map it works on.</p></header>')
+            '<p class="subtitle">From the assumptions of quantum theory to the limits of what can be inferred.</p></header>')
     sections = []
-    for fid in [f['id'] for f in shell['fields']] + [None]:
-        if fid not in groups:
-            continue
-        anchor, name = (fid, fields[fid]['name']) if fid else ('other-projects', 'Outside the map')
-        style = f' style="--field:var({fields[fid]["colour"]})"' if fid else ''
-        body += (f'<section id="{anchor}" class="research-field"{style}><h2>{esc(name)}</h2>'
-                 + ('' if fid else '<p>Projects that work on no place of the quantum map yet, or on subjects outside it.</p>')
-                 + '<ol class="research-dossiers">' + ''.join(project(p) for p in groups[fid]) + '</ol></section>')
-        sections.append((anchor, name))
-    page(source, 'Projects', body, sections,
-         description='The open research projects of the Quantum Research Center, grouped by field, each with the places of the quantum map it works on.')
+    for anchor, name, members in [(t['id'], t['title'], in_theme(t['id'])) for t in themes] + [('other-projects', 'Other repositories', in_theme(None))]:
+        if members:
+            body += (f'<section id="{esc(anchor)}" class="project-group"><h2>{esc(name)}</h2><ol class="research-dossiers">'
+                     + ''.join(project(p) for p in members) + '</ol></section>')
+            sections.append((anchor, name))
+    page(source, 'Projects', body, sections, description='Research projects on the assumptions and limits of quantum theory, on quantum systems, and on logic, agents and asteroids.')
 
     # The bibliography of every paper the questions cite.
     used = list(dict.fromkeys(ref for item in entries for ref in item['papers']))
@@ -343,24 +333,34 @@ def render(book):
          'the research questions, with links to the sources.</p><section id="papers"><h2>Research papers and reviews</h2>' + bibliography(used) + '</section>',
          [('papers', 'Papers and reviews')], description='Papers cited across the research questions, with links to journals and preprint servers.')
 
-    # The front page: the questions as dossiers, field by field, then the rest of research.
+    # The front page: the projects theme by theme, each led by its figure, then an index of the questions.
     source = 'index.html'
-    body = ('<header class="editorial-intro research-intro"><p class="eyebrow">Research</p><h1>Research questions in quantum science</h1>'
-            '<p>Each question is developed as a model, a worked calculation, and an account of what is established and what is not. '
-            'Each names the places of the quantum map it concerns.</p></header>')
+    body = ('<header class="editorial-intro"><p class="eyebrow">Research</p><h1>Research projects</h1>'
+            '<p>Quantum theory predicts what we observe with great precision, yet what the world is like when no one is looking '
+            'remains unsettled. It permits what no classical world allows, and forbids what once seemed harmless, such as making a copy. '
+            'To understand it is to understand why the line between the two falls where it does.</p></header><div class="research-projects" id="projects">')
+    for theme in themes:
+        body += (f'<section class="project-theme" id="{esc(theme["id"])}"><h2>{esc(theme["title"])}</h2><p class="project-theme-summary">{esc(theme["summary"])}</p>'
+                 '<ol class="project-row">' + ''.join(
+                     f'<li id="{esc(p["repo"])}">{figure(p["repo"])}<h3><a href="{esc(project_home(p))}">{esc(p["title"])}</a></h3>'
+                     f'<p>{esc(p["objective"])}</p></li>' for p in in_theme(theme['id'])) + '</ol></section>')
+    body += '<p class="all-projects">'
+    pending = [p for p in in_theme(None) if p.get('status')]
+    if pending:
+        body += 'In preparation: ' + ', '.join(f'<a href="{esc(project_home(p))}">{esc(p["title"])}</a>' for p in pending) + '. '
+    body += ('<a href="projects/index.html">All projects and repositories</a></p></div>'
+             '<section class="research-questions" id="questions"><h2>Research questions</h2>'
+             '<p class="research-field-summary">A theory can be exact in its predictions and still leave us unsure what it says. '
+             'These questions begin where calculation is possible and understanding is not yet complete.</p><div class="question-index">')
     for category in children[None]:
-        field = fields.get(FIELDS.get(category['id']))
-        style = f' style="--field:var({field["colour"]})"' if field else ''
-        body += (f'<section class="research-field" id="{esc(category["id"])}"{style}><h2><a href="{relative(path(category), source)}">'
-                 f'{esc(category["title"])}</a></h2><p class="research-field-summary">{esc(category["summary"])}</p>'
-                 + dossiers(children.get(path(category), []), source) + '</section>')
-    body += ('<section class="research-more" id="more"><h2>Also in research</h2><ul>'
-             f'<li><a href="{THEOREM_HOME}">Theorem of the Day</a><span>Today: {esc(latest["title"])}</span></li>'
-             '<li><a href="projects/index.html">Projects</a><span>the open repositories of the Center</span></li>'
+        body += (f'<section id="{esc(category["id"])}"><h3>{link(category, source)}</h3><ul>'
+                 + ''.join(f'<li>{link(i, source)}</li>' for i in children.get(path(category), [])) + '</ul></section>')
+    body += ('</div></section><section class="research-more" id="more"><h2>Also in research</h2><ul>'
+             f'<li><a href="{THEOREM_HOME}">Theorem of the Day</a><span>Latest: {esc(latest["title"])}</span></li>'
              '<li><a href="students/index.html">Students and contributions</a><span>student projects and their results</span></li>'
              '<li><a href="references/index.html">Bibliography</a><span>every paper the questions cite</span></li></ul></section>')
-    outputs[source] = frame.page(source, 'Research', 'Research questions in quantum science, each developed as a model, a worked calculation, '
-                                 'and an account of what is established and what is not.', body, '<link rel="stylesheet" href="research.css">')
+    outputs[source] = frame.page(source, 'Research', 'Research on what quantum theory assumes and forbids, what quantum systems can do, '
+                                 'and how far anything can be known from what is derived, done or seen.', body, '<link rel="stylesheet" href="research.css">')
 
     # Old addresses: the plain list, and pages reorganized earlier, forward to where their content is now.
     forwards = {'list.html': 'index.html', **load('redirects.json')}
