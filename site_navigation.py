@@ -20,7 +20,7 @@ def site_crumbs(source, title, middle=()):
     """Map › Research › the steps in `middle` ((path inside this repository, label)) › the page."""
     rel = lambda target: posixpath.relpath(target, posixpath.dirname(source) or '.')
     root = '../' * (source.count('/') + 1)
-    items = [(root + 'index.html', 'Map')] + ([] if source == 'index.html' else [(rel('index.html'), 'Research')])
+    items = [(root + 'map/index.html', 'Map')] + ([] if source == 'index.html' else [(rel('index.html'), 'Research')])
     items += [(rel(path), label) for path, label in middle]
     links = ''.join(f'<li><a href="{escape(h, quote=True)}">{escape(label)}</a></li>' for h, label in items)
     return f'<nav class="breadcrumbs site-crumbs" aria-label="Breadcrumb"><ol>{links}<li><span aria-current="page">{escape(title)}</span></li></ol></nav>'

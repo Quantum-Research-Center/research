@@ -43,9 +43,9 @@ def shell():
 
 @lru_cache(maxsize=None)
 def places():
-    """id -> place of the quantum map, from the site's published dataset (quantum-map/data/places.json)."""
-    local = SIBLING / 'quantum-map/data/places.json'
-    source = os.environ.get('QRC_PLACES') or (str(local) if local.is_file() else f'{SITE}/quantum-map/data/places.json')
+    """id -> place of the quantum map, from its published dataset (the map repository's data/places.json, at /map/)."""
+    local = ROOT.parent / 'map/data/places.json'  # a checkout of the map repository beside this one
+    source = os.environ.get('QRC_PLACES') or (str(local) if local.is_file() else f'{SITE}/map/data/places.json')
     return {p['id']: p for p in _read(source)['places']}
 
 

@@ -97,7 +97,7 @@ def place_link(pid, source, places, fields):
     field = fields.get(pid if pid in fields else place.get('field'))
     colour = f'var({field["colour"]})' if field else 'var(--muted)'
     root = '../' * (source.count('/') + 1)
-    return (f'<a href="{root}quantum-map/places/{esc(pid)}.html"><span class="dot" style="background:{colour}"></span>'
+    return (f'<a href="{root}map/places/{esc(pid)}.html"><span class="dot" style="background:{colour}"></span>'
             f'{esc(place["name"])}</a>')
 
 

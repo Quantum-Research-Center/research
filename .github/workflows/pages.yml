@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       QRC_SHELL: https://quantumresearch.center/assets/shell.json
-      QRC_PLACES: https://quantumresearch.center/quantum-map/data/places.json
+      QRC_PLACES: https://quantumresearch.center/map/data/places.json
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
