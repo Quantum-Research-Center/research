@@ -132,7 +132,12 @@ FIGURES = {
 }
 
 
-def figure(repo):
-    label, caption, draw = FIGURES[repo]
-    return (f'<figure class="project-figure"><svg viewBox="0 0 360 200" role="img" aria-label="{escape(label, quote=True)}">{draw()}</svg>'
+def draw_figure(entry, view='0 0 360 200', cls=''):
+    """An entry (accessible description, caption, drawing) as a figure."""
+    label, caption, draw = entry
+    return (f'<figure class="project-figure{" " + cls if cls else ""}"><svg viewBox="{view}" role="img" aria-label="{escape(label, quote=True)}">{draw()}</svg>'
             f'<figcaption>{caption}</figcaption></figure>')
+
+
+def figure(repo):
+    return draw_figure(FIGURES[repo])

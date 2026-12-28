@@ -28,5 +28,8 @@
   "quantum-technologies/matter/many-body/index.html": "quantum-computation/simulation-and-prediction/index.html",
   "quantum-technologies/matter/monitored-phases/index.html": "quantum-computation/simulation-and-prediction/index.html",
   "quantum-technologies/characterization/index.html": "quantum-technology/scalable-quantum-control/index.html",
-  "quantum-technologies/characterization/robust-benchmarking/index.html": "quantum-technology/scalable-quantum-control/index.html"
+  "quantum-technologies/characterization/robust-benchmarking/index.html": "quantum-technology/scalable-quantum-control/index.html",
+  "references/index.html": "index.html",
+  "theorem-of-the-day/index.html": "index.html",
+  "theorem-of-the-day/no-cloning/index.html": "index.html"
 }

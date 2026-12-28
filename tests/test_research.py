@@ -42,7 +42,7 @@ class ResearchPages(unittest.TestCase):
             self.assertIn('mathjax-config.js',self.output[item['_path']])
     def test_legacy_urls_redirect_to_live_pages_and_stay_out_of_the_manifest(self):
         redirects=json.loads((ROOT/'redirects.json').read_text())
-        manifest={p['href'] for p in builder.manifest(self.output,builder.records(self.book),[],{'site':'s','org':'o','projects':[]})['pages']}
+        manifest={p['href'] for p in builder.manifest(self.output,builder.records(self.book),{'site':'s','org':'o','projects':[]})['pages']}
         for old,target in redirects.items():
             self.assertIn(target,self.output)
             self.assertIn('http-equiv="refresh"',self.output[old])
@@ -50,9 +50,28 @@ class ResearchPages(unittest.TestCase):
         self.assertEqual(redirects['quantum-information/channel-capacities/index.html'],'quantum-information/channel-capacity/index.html')
     def test_front_page_lists_every_category_and_question(self):
         builder.check(self.output)
-        landing=self.output['index.html']  # an index of the questions, field by field
+        landing=self.output['index.html']  # the questions as cards, field by field
         for item in builder.records(self.book):
             self.assertIn('href="'+item['_path']+'"',landing)
+            if item.get('manuscript'):
+                drawn=builder.question_figure(item['id'])
+                self.assertIn(drawn,landing);self.assertIn(drawn,self.output[item['_path']])
+    def test_front_page_opens_with_its_figure(self):
+        landing=self.output['index.html']
+        self.assertLess(landing.index('research-hero-figure'),landing.index('id="projects"'))
+    def test_students_work_is_given_in_full(self):
+        record=json.loads((ROOT/'students.json').read_text());page=self.output['students/index.html']
+        for wid,work in record['works'].items():
+            self.assertIn('id="'+wid+'"',page);self.assertIn('href="students/index.html#'+wid+'"',self.output['index.html'])
+            for text in [work['problem'],work['approach'],*work['results']]:self.assertIn(builder.esc(text),page)
+            for out in work['outputs']:self.assertIn(out['url'],page)
+        for student in record['students']:
+            self.assertIn(student['name'],page)
+            for c in student['contributions']:self.assertIn(c['work'],record['works'])
+    def test_removed_sections_forward_to_research(self):
+        for old in ('theorem-of-the-day/index.html','theorem-of-the-day/no-cloning/index.html','references/index.html'):
+            self.assertIn('http-equiv="refresh"',self.output[old])
+        self.assertNotIn('theorem-of-the-day',self.output['index.html'])
     def test_front_page_leads_with_every_project(self):
         landing=self.output['index.html']
         self.assertLess(landing.index('id="projects"'),landing.index('id="questions"'))
@@ -64,6 +83,7 @@ class ResearchPages(unittest.TestCase):
             if project.get('theme'):
                 self.assertIn('id="'+project['repo']+'"',lead)
                 self.assertIn(builder.esc(project['objective']),lead)
+        self.assertEqual(lead.count('class="research-card"'),sum(1 for p in projects if p.get('theme') or p.get('status')))
         self.assertEqual(lead.count('class="project-figure"'),sum(1 for p in projects if p.get('theme')))
 
 class WorkedMathematics(unittest.TestCase):

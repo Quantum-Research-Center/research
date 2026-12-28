@@ -1,24 +1,113 @@
 {
+  "works": {
+    "congestion-free-routing": {
+      "title": "Congestion-free routing on quantum chips",
+      "authors": [
+        "Mithilesh Kumar",
+        "Yusuf Tahir",
+        "Varun Daiya",
+        "Sanjana Mattaparthi",
+        "Aarav Shaurya"
+      ],
+      "kind": "Published paper",
+      "venue": "Physical Review A 114, 012617",
+      "period": "2026",
+      "problem": "On most chips a qubit interacts only with its neighbours. A gate between distant qubits is usually made by swapping states along the path between them, which takes many steps and blocks every other route through the same qubits. Can distant qubits interact without this congestion?",
+      "approach": "Each site is given more than two levels. The higher levels act as separate buses that carry the control signal, while the state being computed stays where it is. Routes that overlap remain distinguishable because each has its own bus.",
+      "results": [
+        "A gate across a path of length \\(L\\) takes \\(2L+1\\) routing steps, against \\(3L\\) with swaps.",
+        "Several controls can meet at one target and act through any Boolean function of their values.",
+        "Exact routing of \\(K\\) overlapping signals needs at least \\(2^{K+1}\\) levels at a site, so freedom from congestion has a price in local dimension.",
+        "Simulations confirm the routing without crosstalk. With noise, the advantage depends on how coherent and how fast the higher levels are."
+      ],
+      "outputs": [
+        {
+          "label": "Physical Review A",
+          "url": "https://doi.org/10.1103/v3gd-1xhv"
+        },
+        {
+          "label": "Preprint · arXiv:2604.27015",
+          "url": "https://arxiv.org/abs/2604.27015"
+        }
+      ]
+    },
+    "qaoa-locality": {
+      "title": "Dealing with locality in QAOA",
+      "authors": [
+        "Mithilesh Kumar",
+        "Yusuf Tahir"
+      ],
+      "kind": "Preprint",
+      "venue": "arXiv:2606.14447",
+      "period": "2026",
+      "problem": "The quantum approximate optimization algorithm (QAOA) builds its answer in layers. After a few layers, each part of the circuit has been influenced only by its neighbourhood in the graph. How can distant vertices affect one another in a shallow circuit?",
+      "approach": "The problem being optimized, MaxCut, is left unchanged. Shortcut couplings are added only to the mixing step of each layer, which shortens the distances along which influence travels. Choosing the shortcuts becomes a question about graphs: which added edges best reduce the diameter?",
+      "results": [
+        "Exact recursions give the region that can influence a local observable at each depth.",
+        "On bipartite graphs of diameter 4, one layer with shortcuts raises the mean approximation ratio from 0.7378, for multi-angle QAOA, to 0.9767.",
+        "On random trees of diameter 10, two layers raise it from 0.9226 to 0.9997.",
+        "In these simulations, performance is nearly independent of size once the diameter is reduced."
+      ],
+      "outputs": [
+        {
+          "label": "Preprint · arXiv:2606.14447",
+          "url": "https://arxiv.org/abs/2606.14447"
+        },
+        {
+          "label": "Code and data on GitHub",
+          "url": "https://github.com/heyitsshoz/dealing_with_locality_in_qaoa"
+        }
+      ]
+    },
+    "assisted-teleportation": {
+      "title": "Assisted quantum teleportation",
+      "authors": [
+        "Mithilesh Kumar",
+        "Kaavya Iyer"
+      ],
+      "kind": "Preprint",
+      "venue": "arXiv:2605.18896",
+      "period": "2026",
+      "problem": "Perfect teleportation needs a maximally entangled pair. When Alice and Bob share only \\(\\cos\\theta\\ket{00}+\\sin\\theta\\ket{11}\\) with \\(\\theta\\neq\\pi/4\\), it cannot succeed with certainty. Can a third party restore what their pair lacks?",
+      "approach": "A third party, the Bank, shares additional entanglement with Alice and Bob. It either measures its part and announces the result, or hands its part to Alice and leaves. The paper asks when each of these restores a perfect pair with certainty.",
+      "results": [
+        "For assistance by states of the GHZ class, the two roles of the Bank are equivalent, and an explicit condition says when restoration is certain.",
+        "For states of the W class they are not: in some cases handing over the Bank’s part succeeds where measuring it cannot.",
+        "Where certainty is out of reach, the best probability of success from a single copy is derived."
+      ],
+      "outputs": [
+        {
+          "label": "Preprint · arXiv:2605.18896",
+          "url": "https://arxiv.org/abs/2605.18896"
+        }
+      ]
+    },
+    "cnot-minimization": {
+      "title": "Minimizing the number of CNOT gates in unitary operations",
+      "authors": [
+        "Vivek Madoori"
+      ],
+      "kind": "Capstone project",
+      "venue": "Krea University",
+      "period": "2025–2026",
+      "problem": "Any operation on qubits can be built from one-qubit gates and the CNOT gate, which acts on two. On present hardware two-qubit gates are usually the noisier kind, so a circuit with fewer of them is more reliable. How few CNOT gates does a given operation need?",
+      "approach": "Known results frame the question. Three CNOT gates suffice for every two-qubit operation, and some operations need all three. For \\(n\\) qubits, almost every operation needs at least \\(\\lceil(4^n-3n-1)/4\\rceil\\), a bound that general constructions do not yet meet.",
+      "results": [],
+      "outputs": []
+    }
+  },
   "students": [
     {
       "name": "Yusuf Tahir",
       "affiliation": "Krea University",
       "contributions": [
         {
-          "title": "Congestion-free Routing on Quantum Chips",
-          "topic": "https://journals.aps.org/pra/abstract/10.1103/v3gd-1xhv",
-          "problem": "Can long range interaction be achieved without congestion?",
-          "description": "Research paper",
-          "period": "2026",
-          "outputs": []
+          "work": "congestion-free-routing",
+          "role": "Co-author"
         },
         {
-          "title": "Dealing with locality in QAOA",
-          "topic": "https://arxiv.org/abs/2606.14447",
-          "problem": "Can distant nodes impact each other in short iterations in QAOA?",
-          "description": "Preprint",
-          "period": "2026",
-          "outputs": []
+          "work": "qaoa-locality",
+          "role": "Co-author, with equal contribution"
         }
       ]
     },
@@ -27,12 +116,8 @@
       "affiliation": "Krea University",
       "contributions": [
         {
-          "title": "Congestion-free Routing on Quantum Chips",
-          "topic": "https://journals.aps.org/pra/abstract/10.1103/v3gd-1xhv",
-          "problem": "Can long range interaction be achieved without congestion?",
-          "description": "Research paper",
-          "period": "2026",
-          "outputs": []
+          "work": "congestion-free-routing",
+          "role": "Co-author"
         }
       ]
     },
@@ -41,12 +126,8 @@
       "affiliation": "Krea University",
       "contributions": [
         {
-          "title": "Assisted Quantum Teleportation",
-          "topic": "https://arxiv.org/abs/2605.18896",
-          "problem": "How can quantum teleportation be assisted by a third party?",
-          "description": "Preprint",
-          "period": "2026",
-          "outputs": []
+          "work": "assisted-teleportation",
+          "role": "Co-author"
         }
       ]
     },
@@ -55,11 +136,8 @@
       "affiliation": "Krea University",
       "contributions": [
         {
-          "title": "Minimizing the number of CNOT gates in unitary operations",
-          "problem": "Minimizing the number of CNOT gates in unitary operations",
-          "description": "Capstone project",
-          "period": "2025-2026",
-          "outputs": []
+          "work": "cnot-minimization",
+          "role": "Capstone project"
         }
       ]
     }

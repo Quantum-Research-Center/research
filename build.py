@@ -5,13 +5,12 @@
     python3 build.py --publish _site  then copy what is served to _site
 
 Sources: research.json (the research questions by category, and the papers they cite), content/research/ (each
-question's manuscript), theorems.json and content/theorems/ (Theorem of the Day), students.json, projects.json (the
-organization's project repositories) and places.json (the places of the quantum map each page concerns). Pages are
+question's manuscript), students.json (the students and their work), projects.json (the organization's project
+repositories), the figures (project_figures.py, question_figures.py) and places.json (the places of the quantum map each page concerns). Pages are
 built inside the site's frame (frame.py) and are not committed. qrc.json is this repository's manifest for the site:
 every page served here with its places, and the projects with the places they work on.
 """
 import argparse
-import datetime
 import json
 import os
 import re
@@ -27,12 +26,11 @@ import frame  # noqa: E402
 from asset_versions import version_assets  # noqa: E402
 from page_template import fill  # noqa: E402
 from project_figures import figure  # noqa: E402
+from question_figures import hero_figure, question_figure, work_figure  # noqa: E402
 from site_logo import site_logo  # noqa: E402
 from site_navigation import site_crumbs, site_navigation  # noqa: E402
 
 TEMPLATE = ROOT / 'templates/reader.html.in'
-THEOREM_HOME = 'theorem-of-the-day/index.html'
-THEOREM_SECTIONS = [('statement', 'The theorem'), ('proof', 'The proof'), ('discovery', 'New result'), ('check', 'Worked check')]
 SERVED = {'.html', '.css', '.svg', '.json', '.js', '.xml'}
 
 
@@ -66,27 +64,6 @@ def records(book):
             walk(node.get('children', []), (*parents, item))
     walk(book['categories'])
     return result
-
-
-def theorem_date(value):
-    day = datetime.date.fromisoformat(value)
-    return f'{day.day} {day:%B %Y}'
-
-
-def theorem_entries(theorem_book):
-    """Theorems newest first, each with its page path; ids and dates must be unique."""
-    entries = []
-    for item in theorem_book['theorems']:
-        if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', item['id']):
-            raise ValueError('Invalid theorem slug: ' + item['id'])
-        theorem_date(item['date'])
-        entries.append(dict(item, _path=f'theorem-of-the-day/{item["id"]}/index.html'))
-    for key in ('id', 'date'):
-        if len({item[key] for item in entries}) != len(entries):
-            raise ValueError('Duplicate theorem ' + key)
-    if not entries:
-        raise ValueError('Theorem of the Day needs at least one theorem')
-    return sorted(entries, key=lambda item: item['date'], reverse=True)
 
 
 def place_link(pid, source, places, fields):
@@ -165,12 +142,12 @@ def render(book):
             f'<a href="#{anchor}">{esc(label)}</a>' for anchor, label in sections) + '</nav>'
         description = description or (current['summary'] if current else 'Research questions in quantum science.')
         canonical = f'{site}/{frame.MOUNT}/{source.removesuffix("index.html")}'
-        mathjax = frame.shell()['mathjax'].replace('{root}', prefix) if '\\(' in body or '\\[' in body else ''
+        mathjax = frame.shell()['mathjax'].replace('{root}', prefix) if '\\(' in body or '\\[' in body or 'data-tex' in body else ''
         plain = re.sub(r'\\[()\[\]]', '', description)
         social = (f'<meta property="og:type" content="website"><meta property="og:site_name" content="Quantum Research Center">'
                   f'<meta property="og:title" content="{esc(title)} | Quantum Research Center"><meta property="og:description" content="{esc(plain)}">'
                   f'<meta property="og:url" content="{esc(canonical)}"><meta name="twitter:card" content="summary">')
-        research_page = current and current.get('manuscript') or source.startswith('theorem-of-the-day/') and source != THEOREM_HOME
+        research_page = current and current.get('manuscript')
         outputs[source] = fill(TEMPLATE, dict(
             TITLE=esc(title) + ' | Quantum Research Center', DESCRIPTION=esc(description), CANONICAL=canonical, SOCIAL=social, SITE_DATA='',
             PREFIX=prefix, MATHJAX=mathjax, EMAIL=email, BODY_CLASS='reader' + (' research-question' if research_page else ''),
@@ -181,9 +158,9 @@ def render(book):
             BODY=body, PAGER=pager, LOCAL=local))
 
     def dossiers(items, source):
-        """Each question as a short dossier: its title, what it asks, and the places of the map it concerns."""
+        """Each question as a card: its figure, its title, what it asks, and the places of the map it concerns."""
         return '<ol class="research-dossiers">' + ''.join(
-            f'<li class="research-dossier"><h3><a href="{relative(path(i), source)}">{esc(i["title"])}</a></h3>'
+            f'<li class="research-dossier research-card">{question_figure(i["id"]) if i.get("manuscript") else ""}<h3><a href="{relative(path(i), source)}">{esc(i["title"])}</a></h3>'
             f'<p>{esc(i["summary"])}</p>{concerns(source, walk.get(path(i), []))}</li>' for i in items) + '</ol>'
 
     # The research questions and their categories.
@@ -199,7 +176,7 @@ def render(book):
             if not manuscript.resolve().is_relative_to((ROOT / 'content/research').resolve()):
                 raise ValueError('Research manuscript outside content/research')
             body += ('<p class="research-reading-note">A worked entry into an open research direction · Sources checked '
-                     + item.get('reviewed', '20 October 2026') + '</p>' + concerns(source, walk.get(source, [])) + manuscript.read_text())
+                     + item.get('reviewed', '20 October 2026') + '</p>' + concerns(source, walk.get(source, [])) + question_figure(item['id']) + manuscript.read_text())
             sections = [('perspective', 'The question'), ('mathematics', 'The mathematics'), ('known', 'Known results'),
                         ('frontier', 'The frontier'), ('investigation', 'Next investigation')]
         else:
@@ -217,82 +194,49 @@ def render(book):
             sections.append(('references', 'Selected references'))
         page(source, item['title'], body, sections, item, entries[index - 1] if index else None, entries[index + 1] if index + 1 < len(entries) else None)
 
-    # Theorem of the Day.
-    theorem_book = load('theorems.json')
-    theorems = theorem_entries(theorem_book)
-
-    def card(item, source):
-        return ('<li><a href="' + relative(item['_path'], source) + '">' + esc(item['title']) + '<span aria-hidden="true"> ↗</span></a>'
-                '<p class="theorem-meta">' + esc(theorem_date(item['date'])) + ' · ' + esc(item['field']) + '</p><p>' + esc(item['summary']) + '</p>'
-                '<p class="theorem-meta">New result: ' + esc(item['new_result']) + '</p></li>')
-    latest, earlier = theorems[0], theorems[1:]
-    body = (site_crumbs(THEOREM_HOME, 'Theorem of the Day') + '<header class="title-page"><p class="kicker">Research</p><h1>Theorem of the Day</h1>'
-            '<p class="subtitle">' + esc(theorem_book['summary']) + '</p></header>'
-            '<section id="today"><h2>Today’s theorem</h2><ol class="research-question-list">' + card(latest, THEOREM_HOME) + '</ol></section>'
-            '<section id="format"><h2>How each entry works</h2><p>Each entry states a theorem from quantum mechanics, quantum computing, or quantum '
-            'information theory precisely, with its assumptions, and gives a complete proof. It then derives a new result from the same idea and '
-            'proves it in full. A worked check with numbers follows, so the reader can verify both results by hand.</p>'
-            '<p>A new result is our own contribution and has not been peer reviewed. Each entry says which parts are already known, cites the '
-            'closest prior work, and invites corrections.</p></section>')
-    sections = [('today', 'Today’s theorem'), ('format', 'How entries work')]
-    if earlier:
-        body += '<section id="archive"><h2>Earlier theorems</h2><ol class="research-question-list">' + ''.join(card(i, THEOREM_HOME) for i in earlier) + '</ol></section>'
-        sections.append(('archive', 'Earlier theorems'))
-    page(THEOREM_HOME, 'Theorem of the Day', body, sections, description=theorem_book['summary'])
-    for index, item in enumerate(theorems):
-        source, manuscript = item['_path'], ROOT / item['manuscript']
-        if not manuscript.resolve().is_relative_to((ROOT / 'content/theorems').resolve()):
-            raise ValueError('Theorem manuscript outside content/theorems')
-        body = (site_crumbs(source, item['title'], [(THEOREM_HOME, 'Theorem of the Day')])
-                + '<header class="research-heading"><p class="kicker">Theorem of the Day · ' + esc(theorem_date(item['date'])) + '</p>'
-                '<h1>' + esc(item['title']) + '</h1><p class="lead">' + esc(item['summary']) + '</p></header>'
-                '<p class="research-reading-note">' + esc(item['field']) + ' · Statement, complete proof, and a new result: ' + esc(item['new_result']) + '</p>'
-                + manuscript.read_text())
-        refs = ''.join('<li>' + (f'<a href="{esc(r["url"])}">{esc(r["title"])}</a>' if r.get('url') else '<cite>' + esc(r['title']) + '</cite>')
-                       + f'<p>{esc(r["authors"])}. {r["year"]}.</p><p class="annotation">{esc(r["note"])}</p></li>' for r in item['references'])
-        body += '<section id="references"><h2>References</h2><ol class="references">' + refs + '</ol></section>'
-        pager = '<nav class="page-navigation" aria-label="Theorem navigation">'
-        pager += (f'<a rel="prev" href="{relative(theorems[index + 1]["_path"], source)}"><small>← Earlier</small>{esc(theorems[index + 1]["title"])}</a>'
-                  if index + 1 < len(theorems) else '<span></span>')
-        pager += (f'<a rel="next" href="{relative(theorems[index - 1]["_path"], source)}"><small>Later →</small>{esc(theorems[index - 1]["title"])}</a>' if index else '')
-        page(source, item['title'], body + pager + '</nav>', THEOREM_SECTIONS + [('references', 'References')], description=item['summary'])
-
-    # Students.
+    # Students: each work in full, then each student with the works they took part in.
     source = 'students/index.html'
-    body = (site_crumbs(source, 'Students and contributions') + '<header class="title-page"><p class="kicker">Research community</p>'
-            '<h1>Students and contributions</h1><p class="subtitle">Student projects and documented contributions across our research areas.</p></header>'
-            '<section id="contributions"><h2>Student contributions</h2>')
-    students = load('students.json')['students']
-    if not students:
-        body += '<p>Student profiles and contributions will be added here as projects are documented.</p>'
+    record = load('students.json')
+    works, students = record['works'], record['students']
 
     def student_url(value):
         url = urlsplit(value)
         if url.scheme not in ('', 'https', 'http') or url.netloc and not url.scheme:
             raise ValueError('Unsupported student link: ' + value)
         return esc(value) if url.scheme else esc(relative(value.removeprefix('research/'), source))
+    took_part = {wid: [s['name'] for s in students for c in s['contributions'] if c['work'] == wid] for wid in works}
     for student in students:
-        body += '<section class="student-profile"><h3>' + esc(student['name']) + '</h3>'
-        if student.get('affiliation'):
-            body += '<p class="student-affiliation">' + esc(student['affiliation']) + '</p>'
-        body += '<ul class="student-contributions">'
         for c in student['contributions']:
-            title = esc(c['title'])
-            if c.get('topic'):
-                title = '<a href="' + student_url(c['topic']) + '">' + title + '</a>'
-            body += '<li><h4>' + title + '</h4>'
-            if c.get('problem'):
-                body += '<p><strong>Problem:</strong> ' + esc(c['problem']) + '</p>'
-            body += '<p>' + ('<strong>Contribution:</strong> ' if c.get('problem') else '') + esc(c['description']) + '</p>'
-            meta = [c.get('period'), c.get('status')]
-            if any(meta):
-                body += '<p class="contribution-meta">' + esc(' · '.join(x for x in meta if x)) + '</p>'
-            if c.get('outputs'):
-                body += '<ul class="contribution-outputs">' + ''.join('<li><a href="' + student_url(o['url']) + '">' + esc(o['label']) + '</a></li>' for o in c['outputs']) + '</ul>'
-            body += '</li>'
-        body += '</ul></section>'
-    page(source, 'Students and contributions', body + '</section>', [('contributions', 'Student contributions')],
-         description='Student projects, papers, and documented contributions to work at the Center.')
+            if c['work'] not in works:
+                raise ValueError(f'Unknown work of {student["name"]}: {c["work"]}')
+    for wid, names in took_part.items():
+        if not names:
+            raise ValueError('A work without a student: ' + wid)
+
+    def work_meta(w):
+        return '<p class="contribution-meta">' + esc(' · '.join(x for x in (w['kind'], w.get('venue'), w.get('period')) if x)) + '</p>'
+
+    def work(wid, w):
+        out = (f'<section class="research-card student-work" id="{esc(wid)}">{work_figure(wid)}<h3>{esc(w["title"])}</h3>{work_meta(w)}'
+               f'<p class="work-authors">{esc(", ".join(w["authors"]))}</p><h4>Problem</h4><p>{esc(w["problem"])}</p>')
+        if w.get('approach'):
+            out += f'<h4>{"Approach" if w.get("results") else "Background"}</h4><p>{esc(w["approach"])}</p>'
+        if w.get('results'):
+            out += '<h4>Results</h4><ul>' + ''.join(f'<li>{esc(r)}</li>' for r in w['results']) + '</ul>'
+        if w.get('outputs'):
+            out += '<ul class="contribution-outputs">' + ''.join(f'<li><a href="{student_url(o["url"])}">{esc(o["label"])}</a></li>' for o in w['outputs']) + '</ul>'
+        return out + '</section>'
+    body = (site_crumbs(source, 'Students and contributions') + '<header class="title-page"><p class="kicker">Research community</p>'
+            '<h1>Students and contributions</h1><p class="subtitle">A question belongs to whoever takes it seriously.</p></header>'
+            '<section id="contributions"><h2>The work</h2>' + ''.join(work(wid, w) for wid, w in works.items()) + '</section>'
+            '<section id="students"><h2>The students</h2><ul class="student-list">')
+    for student in students:
+        body += (f'<li class="research-card"><h3>{esc(student["name"])}</h3>'
+                 + (f'<p class="student-affiliation">{esc(student["affiliation"])}</p>' if student.get('affiliation') else '') + '<ul>'
+                 + ''.join(f'<li><a href="#{esc(c["work"])}">{esc(works[c["work"]]["title"])}</a>'
+                           + (f'<span>{esc(c["role"])}</span>' if c.get('role') else '') + '</li>' for c in student['contributions']) + '</ul></li>')
+    page(source, 'Students and contributions', body + '</ul></section>', [('contributions', 'The work'), ('students', 'The students')],
+         description='Papers and projects by students of the Center: the problems, the approaches and the results.')
 
     # Projects: each repository with its objective, by theme.
     projects = load('projects.json')
@@ -313,7 +257,7 @@ def render(book):
         return '<ul class="contribution-outputs">' + ''.join(f'<li><a href="{esc(u)}">{label}</a></li>' for label, u in links) + '</ul>'
 
     def project(p):
-        return (f'<li class="research-dossier" id="{esc(p["repo"])}"><h3>{esc(p["title"])}</h3>'
+        return (f'<li class="research-dossier research-card" id="{esc(p["repo"])}"><h3>{esc(p["title"])}</h3>'
                 + (f'<p>{esc(p["objective"])}</p>' if p.get('objective') else '')
                 + (f'<p>{esc(p["description"])}</p>' if p.get('description') else '')
                 + (f'<p class="contribution-meta">{esc(p["status"])}</p>' if p.get('status') else '') + project_links(p) + '</li>')
@@ -327,38 +271,33 @@ def render(book):
             sections.append((anchor, name))
     page(source, 'Projects', body, sections, description='Research projects on the assumptions and limits of quantum theory, on quantum systems, and on logic, agents and asteroids.')
 
-    # The bibliography of every paper the questions cite.
-    used = list(dict.fromkeys(ref for item in entries for ref in item['papers']))
-    page('references/index.html', 'Bibliography', '<p class="kicker">Reference material</p><h1>Bibliography</h1><p class="lead">Papers cited across '
-         'the research questions, with links to the sources.</p><section id="papers"><h2>Research papers and reviews</h2>' + bibliography(used) + '</section>',
-         [('papers', 'Papers and reviews')], description='Papers cited across the research questions, with links to journals and preprint servers.')
-
-    # The front page: the projects theme by theme, each led by its figure, then an index of the questions.
+    # The front page: the opening figure, the projects theme by theme, the questions field by field, and the students' work.
     source = 'index.html'
-    body = ('<header class="editorial-intro"><p class="eyebrow">Research</p><h1>Research projects</h1>'
+    body = ('<header class="research-hero"><div><p class="eyebrow">Research</p><h1>Research projects</h1>'
             '<p>Quantum theory predicts what we observe with great precision, yet what the world is like when no one is looking '
             'remains unsettled. It permits what no classical world allows, and forbids what once seemed harmless, such as making a copy. '
-            'To understand it is to understand why the line between the two falls where it does.</p></header><div class="research-projects" id="projects">')
+            f'To understand it is to understand why the line between the two falls where it does.</p></div>{hero_figure()}</header>'
+            '<div class="research-projects" id="projects">')
     for theme in themes:
         body += (f'<section class="project-theme" id="{esc(theme["id"])}"><h2>{esc(theme["title"])}</h2><p class="project-theme-summary">{esc(theme["summary"])}</p>'
                  '<ol class="project-row">' + ''.join(
-                     f'<li id="{esc(p["repo"])}">{figure(p["repo"])}<h3><a href="{esc(project_home(p))}">{esc(p["title"])}</a></h3>'
+                     f'<li class="research-card" id="{esc(p["repo"])}">{figure(p["repo"])}<h3><a href="{esc(project_home(p))}">{esc(p["title"])}</a></h3>'
                      f'<p>{esc(p["objective"])}</p></li>' for p in in_theme(theme['id'])) + '</ol></section>')
-    body += '<p class="all-projects">'
     pending = [p for p in in_theme(None) if p.get('status')]
     if pending:
-        body += 'In preparation: ' + ', '.join(f'<a href="{esc(project_home(p))}">{esc(p["title"])}</a>' for p in pending) + '. '
-    body += ('<a href="projects/index.html">All projects and repositories</a></p></div>'
+        body += '<ul class="pending-projects">' + ''.join(
+            f'<li class="research-card"><h3><a href="{esc(project_home(p))}">{esc(p["title"])}</a></h3><p>{esc(p["status"])}</p></li>' for p in pending) + '</ul>'
+    body += ('<p class="all-projects"><a href="projects/index.html">All projects and repositories</a></p></div>'
              '<section class="research-questions" id="questions"><h2>Research questions</h2>'
              '<p class="research-field-summary">A theory can be exact in its predictions and still leave us unsure what it says. '
-             'These questions begin where calculation is possible and understanding is not yet complete.</p><div class="question-index">')
+             'These questions begin where calculation is possible and understanding is not yet complete.</p>')
     for category in children[None]:
-        body += (f'<section id="{esc(category["id"])}"><h3>{link(category, source)}</h3><ul>'
-                 + ''.join(f'<li>{link(i, source)}</li>' for i in children.get(path(category), [])) + '</ul></section>')
-    body += ('</div></section><section class="research-more" id="more"><h2>Also in research</h2><ul>'
-             f'<li><a href="{THEOREM_HOME}">Theorem of the Day</a><span>Latest: {esc(latest["title"])}</span></li>'
-             '<li><a href="students/index.html">Students and contributions</a><span>student projects and their results</span></li>'
-             '<li><a href="references/index.html">Bibliography</a><span>every paper the questions cite</span></li></ul></section>')
+        body += (f'<section class="question-field" id="{esc(category["id"])}"><h3>{link(category, source)}</h3><ul class="question-cards">'
+                 + ''.join(f'<li class="research-card">{question_figure(i["id"])}<h4>{link(i, source)}</h4></li>' for i in children.get(path(category), [])) + '</ul></section>')
+    body += ('</section><section class="research-students" id="students"><h2>Student contributions</h2><ul class="question-cards">' + ''.join(
+        f'<li class="research-card">{work_figure(wid)}<h4><a href="students/index.html#{esc(wid)}">{esc(w["title"])}</a></h4>'
+        f'<p class="work-students">{esc(", ".join(took_part[wid]))}</p>{work_meta(w)}</li>' for wid, w in works.items())
+        + '</ul><p class="all-projects"><a href="students/index.html">Problems, approaches and results</a></p></section>')
     outputs[source] = frame.page(source, 'Research', 'Research on what quantum theory assumes and forbids, what quantum systems can do, '
                                  'and how far anything can be known from what is derived, done or seen.', body, '<link rel="stylesheet" href="research.css">')
 
@@ -373,7 +312,7 @@ def render(book):
                         f'<link rel="canonical" href="{esc(site + "/" + frame.MOUNT + "/" + target.removesuffix("index.html"))}">'
                         f'<meta http-equiv="refresh" content="0;url={href}"></head><body><main><h1>Research has been reorganized</h1>'
                         f'<p>This page now leads to a related research page. <a href="{href}">Continue →</a></p></main></body></html>')
-    return {name: version_assets(text, (ROOT / name).parent) for name, text in outputs.items()}, entries, theorems, projects
+    return {name: version_assets(text, (ROOT / name).parent) for name, text in outputs.items()}, entries, projects
 
 
 def check(outputs):
@@ -392,12 +331,11 @@ def check(outputs):
                 raise ValueError(f'Broken link: {name} → {ref}')
 
 
-def manifest(outputs, entries, theorems, projects):
+def manifest(outputs, entries, projects):
     """qrc.json, contract 1: the pages served here (paths inside this repository), their places, and the projects."""
     walk = load('places.json')
     kinds = {i['_path']: 'question' if i.get('manuscript') else 'category' for i in entries}
-    kinds.update({t['_path']: 'theorem' for t in theorems})
-    titles = {i['_path']: i['title'] for i in entries} | {t['_path']: t['title'] for t in theorems}
+    titles = {i['_path']: i['title'] for i in entries}
     pages = []
     for name, text in sorted(outputs.items()):
         if 'http-equiv="refresh"' in text:
@@ -425,10 +363,10 @@ def part(built):
         menu:  [[label, site path, note]]                       the questions, then the standing pages, the front page last
     """
     site = lambda href: f'{frame.MOUNT}/{href}'
-    kinds = {'question': 'Research question', 'category': 'Research', 'theorem': 'Theorem of the Day', 'list': 'Research', 'page': 'Research'}
+    kinds = {'question': 'Research question', 'category': 'Research', 'list': 'Research', 'page': 'Research'}
     pages = [[p['title'], site(p['href']), kinds[p['kind']], '', p.get('places', [])] for p in built['pages']]
     menu = ([[p['title'], site(p['href']), ''] for p in built['pages'] if p['kind'] == 'question'][:8]
-            + [['Theorem of the Day', site('theorem-of-the-day/index.html'), ''], ['Projects', site('projects/index.html'), ''],
+            + [['Projects', site('projects/index.html'), ''], ['Students and contributions', site('students/index.html'), ''],
                ['All research', site('index.html'), '']])
     return {'contract': 1, 'part': 'research', 'pages': pages, 'menu': menu, **project_figures_part()}
 
@@ -455,13 +393,13 @@ def sitemap(built):
 
 
 def build():
-    outputs, entries, theorems, projects = render(load('research.json'))
+    outputs, entries, projects = render(load('research.json'))
     check(outputs)
     for name, text in outputs.items():
         (ROOT / name).parent.mkdir(parents=True, exist_ok=True)
         (ROOT / name).write_text('<!doctype html><!-- Generated by build.py in the research repository. Edit its sources and rebuild. -->\n'
                                  + text.removeprefix('<!doctype html>').lstrip('\n') if not text.startswith('<!doctype html><!--') else text)
-    built = manifest(outputs, entries, theorems, projects)
+    built = manifest(outputs, entries, projects)
     (ROOT / 'qrc.json').write_text(json.dumps(built, indent=1, ensure_ascii=False) + '\n')
     (ROOT / 'part.json').write_text(json.dumps(part(built), ensure_ascii=False, separators=(',', ':')) + '\n')
     (ROOT / 'sitemap.xml').write_text(sitemap(built))

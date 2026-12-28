@@ -1,28 +1,34 @@
 {
-  "name": "STUDENT NAME",
-  "affiliation": "DEPARTMENT / INSTITUTION",
-  "contributions": [
-    {
+  "works": {
+    "WORK-ID": {
       "title": "PROBLEM OR PROJECT TITLE",
-      "topic": "research/quantum-computation/algorithms/index.html",
-      "problem": "State the research question, its scope, and what the project aimed to establish.",
-      "description": "Describe this student's specific contribution: methods developed, calculations, proofs, experiments, code, or analysis. Summarize the result and any remaining work.",
-      "period": "MONTH YEAR – MONTH YEAR",
-      "status": "Ongoing",
+      "authors": [
+        "ALL AUTHORS, IN ORDER"
+      ],
+      "kind": "Published paper, Preprint or Capstone project",
+      "venue": "JOURNAL, ARXIV NUMBER OR INSTITUTION",
+      "period": "YEAR",
+      "problem": "State the research question and its scope.",
+      "approach": "Say how the problem was approached.",
+      "results": [
+        "One result per entry, as the paper states it."
+      ],
       "outputs": [
         {
-          "label": "GitHub · REPOSITORY NAME",
-          "url": "https://github.com/USERNAME/REPOSITORY"
-        },
-        {
-          "label": "Preprint · PAPER TITLE",
+          "label": "Preprint · arXiv:NUMBER",
           "url": "https://arxiv.org/abs/REPLACE_WITH_ARXIV_ID"
-        },
-        {
-          "label": "Accepted paper · PAPER TITLE · VENUE, YEAR",
-          "url": "https://doi.org/REPLACE_WITH_DOI"
         }
       ]
     }
-  ]
+  },
+  "student": {
+    "name": "STUDENT NAME",
+    "affiliation": "DEPARTMENT / INSTITUTION",
+    "contributions": [
+      {
+        "work": "WORK-ID",
+        "role": "Co-author"
+      }
+    ]
+  }
 }

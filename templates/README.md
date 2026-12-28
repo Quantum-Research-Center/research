@@ -1,43 +1,26 @@
 # Adding a student and their research contributions
 
-Copy the object in [student.json](student.json) into the `students` array in
-[../students.json](../students.json). Replace the placeholder text and remove
-unused optional fields and output links. The template is not published by itself.
+`../students.json` has two parts: `works`, each paper or project described once, and `students`, each student with the
+works they took part in. Copy the matching parts of [student.json](student.json) into it and replace the placeholders.
 Do not edit the generated `students/index.html` directly.
 
-Each student appears once. Add one object to their `contributions` array for each
-problem they worked on. For a shared project, list each student's specific role
-under their own entry; the project and output links may be shared.
+A work, under its id (lowercase words joined by hyphens):
 
 | Field | What to enter |
 | --- | --- |
-| `name` | Student's display name. Required. |
-| `affiliation` | Department or institution. Optional. |
-| `contributions` | One or more problems or projects. |
-| `title` | A short problem or project title. Required. |
-| `topic` | Link to the relevant research page, as its path inside this repository (e.g. `quantum-information/channel-capacity/index.html`). Optional. |
-| `problem` | The research question and scope. Optional. |
-| `description` | What this student did and what resulted. Required. |
-| `period` | Actual dates or academic years of participation. Optional. |
-| `status` | Project status, such as Ongoing, Completed, or Paused. Optional. |
-| `outputs` | Any number of available outputs, each with a descriptive `label` and a `url`. Optional; use `[]` or omit it when there are none. |
+| `title`, `authors`, `kind` | Title, all authors in order, and what it is (Published paper, Preprint, Capstone project). Required. |
+| `venue`, `period` | Journal reference, arXiv number or institution; year or dates. Optional. |
+| `problem` | The research question and its scope. Required. |
+| `approach` | How it was approached. Without `results` it is shown as background. Optional. |
+| `results` | The results, one per entry, as the paper states them. Optional; use `[]` when none are documented. |
+| `outputs` | Links, each with a `label` and a `url`. Optional. |
 
-GitHub, preprint, and accepted-paper links are independent: include whichever
-exist. Use the actual paper title and venue in paper labels. A preprint can remain
-linked alongside the accepted paper. If an accepted paper has no publisher link
-yet, link its available manuscript and identify the acceptance venue in the label.
-Use “Published paper” when appropriate. Keep publication status in the output
-label, separate from the project's overall status.
+A student: `name`, `affiliation`, and `contributions`, each with the `work` id and the student's `role`. State a role
+only as far as it is documented. Text may contain TeX between `\\(` and `\\)`.
 
-All example URLs in the template are placeholders. Replace or remove them before
-adding the entry. Local report and presentation paths are relative to the repository
-root; external links use full HTTPS URLs.
-
-From the repository root, run:
+Every work needs a figure under the same id in `WORKS` of `../question_figures.py`. From the repository root, run:
 
 ```sh
 python3 build.py
 python3 -m unittest discover -s tests
 ```
-
-The build regenerates the Students and Contributions page and checks its links.
