@@ -430,7 +430,21 @@ def part(built):
     menu = ([[p['title'], site(p['href']), ''] for p in built['pages'] if p['kind'] == 'question'][:8]
             + [['Theorem of the Day', site('theorem-of-the-day/index.html'), ''], ['Projects', site('projects/index.html'), ''],
                ['All research', site('index.html'), '']])
-    return {'contract': 1, 'part': 'research', 'pages': pages, 'menu': menu}
+    return {'contract': 1, 'part': 'research', 'pages': pages, 'menu': menu, **project_figures_part()}
+
+
+def project_figures_part():
+    """The projects as the front page leads with them, for the site's landing page: theme by theme, each project with
+    its figure (project_figures.py) and its objective, and the stylesheet that draws the figures.
+
+        projects: [[theme title, [[title, address, objective, figure]]]]   css: the stamped address of research.css
+    """
+    projects = load('projects.json')
+    home = lambda p: f"{projects['site']}/{p['repo']}/" if p.get('website') else f"{projects['org']}/{p['repo']}"
+    themes = [[t['title'], [[p['title'], home(p), p['objective'], figure(p['repo'])]
+                            for p in projects['projects'] if p.get('theme') == t['id']]] for t in projects['themes']]
+    css = re.search(r'href="(research\.css\?v=[^"]+)"', (ROOT / 'index.html').read_text())
+    return {'projects': [t for t in themes if t[1]], **({'css': f'{frame.MOUNT}/{css.group(1)}'} if css else {})}
 
 
 def sitemap(built):
