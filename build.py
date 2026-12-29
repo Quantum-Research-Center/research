@@ -5,8 +5,8 @@
     python3 build.py --publish _site  then copy what is served to _site
 
 Sources: research.json (the research questions by category, and the papers they cite), content/research/ (each
-question's manuscript), students.json (the students and their work), projects.json (the organization's project
-repositories), the figures (project_figures.py, question_figures.py) and places.json (the places of the quantum map each page concerns). Pages are
+question's manuscript), students.json (the students and their work), projects.json and each project's own
+project.json (project_sources.py), the figures (project_figures.py, question_figures.py) and places.json (the places of the quantum map each page concerns). Pages are
 built inside the site's frame (frame.py) and are not committed. qrc.json is this repository's manifest for the site:
 every page served here with its places, and the projects with the places they work on.
 """
@@ -26,6 +26,7 @@ import frame  # noqa: E402
 from asset_versions import version_assets  # noqa: E402
 from page_template import fill  # noqa: E402
 from project_figures import figure  # noqa: E402
+from project_sources import load_projects  # noqa: E402
 from question_figures import hero_figure, question_figure, work_figure  # noqa: E402
 from site_logo import site_logo  # noqa: E402
 from site_navigation import site_crumbs, site_navigation  # noqa: E402
@@ -239,7 +240,7 @@ def render(book):
          description='Papers and projects by students of the Center: the problems, the approaches and the results.')
 
     # Projects: each repository with its objective, by theme.
-    projects = load('projects.json')
+    projects = load_projects()
     source = 'projects/index.html'
     themes = projects['themes']
     for p in projects['projects']:
@@ -379,7 +380,7 @@ def project_figures_part():
 
         projects: [[theme title, [[title, address, objective, figure]]]]   css: the stamped address of research.css
     """
-    projects = load('projects.json')
+    projects = load_projects()
     home = lambda p: f"{projects['site']}/{p['repo']}/" if p.get('website') else f"{projects['org']}/{p['repo']}"
     themes = [[t['title'], [[p['title'], home(p), p['objective'], figure(p['repo'])]
                             for p in projects['projects'] if p.get('theme') == t['id']]] for t in projects['themes']]

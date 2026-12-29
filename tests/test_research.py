@@ -57,7 +57,7 @@ class ResearchPages(unittest.TestCase):
                 drawn=builder.question_figure(item['id'])
                 self.assertIn(drawn,landing);self.assertIn(drawn,self.output[item['_path']])
     def test_projects_page_shows_the_front_page_cards(self):
-        page=self.output['projects/index.html'];data=json.loads((ROOT/'projects.json').read_text())
+        page=self.output['projects/index.html'];data=builder.load_projects()
         for theme in data['themes']:self.assertIn(builder.esc(theme['summary']),page)
         for project in data['projects']:
             self.assertIn(data['org']+'/'+project['repo'],page)
@@ -84,7 +84,7 @@ class ResearchPages(unittest.TestCase):
         self.assertLess(landing.index('id="projects"'),landing.index('id="questions"'))
         lead=landing[landing.index('id="projects"'):landing.index('id="questions"')]
         self.assertNotIn('map/places',lead)  # the projects stand on their own objectives
-        projects=json.loads((ROOT/'projects.json').read_text())['projects']
+        projects=builder.load_projects()['projects']
         for project in projects:
             self.assertIn('id="'+project['repo']+'"',self.output['projects/index.html'])
             if project.get('theme'):

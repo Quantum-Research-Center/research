@@ -157,7 +157,8 @@
       "title": "Quantum Research Center website",
       "repo": "quantum-research-center.github.io",
       "description": "Source files and build scripts for this website, including the quantum map, courses, research pages and news archive.",
-      "website": true
+      "website": true,
+      "self": false
     }
   ]
 }

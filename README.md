@@ -12,7 +12,8 @@ Each names the places of the quantum map it concerns. The front page opens with 
 |---|---|
 | `research.json` | the research questions by category, and the papers they cite |
 | `content/research/` | each question's manuscript: the question, the mathematics, known results, the frontier, the next investigation |
-| `projects.json` | the organization's project repositories: theme, central objective, description, and the places the site's map shows each at |
+| `projects.json` | which project repositories appear, their order and theme, and a copy of what each says about itself |
+| `project_sources.py` | reads each project's own `project.json` over that copy (see below) |
 | `project_figures.py` | the figure of each project on the front page; a project with a theme needs one |
 | `question_figures.py` | the front page's opening figure, and the figure of each question and of each student work; each needs one |
 | `students.json`, `templates/student.json` | the students' works (problem, approach, results, links) and who took part, and the template for a new entry (`templates/README.md`) |
@@ -39,6 +40,13 @@ The site and this repository share a few published files and nothing else.
   - the research pages listed on place cards;
   - its link checks.
 - **Read live by the site.** The build also writes `part.json` and `sitemap.xml`, which the site reads in the reader's browser: the research figure on the site's landing page and the research entries in the bar's search and menu. A deploy of this repository reaches them at once, without a build of the site. The format is described in the site's `MAINTAINING.md` ("How the parts join").
+
+## How a project's card is kept up to date
+
+Each project repository holds a `project.json` at its root: `title`, `objective`, `description`, `question`, `status` and `places` (ids of the quantum map).
+Edit it there and push; the daily build of this repository, or a run started by hand in its Actions tab, brings the change to the front page, the projects page and the site's landing page.
+A build beside checkouts of those repositories reads the checkouts, and elsewhere it reads GitHub. If a file is missing or invalid, the build warns and uses the copy in `projects.json`.
+To add a project, list it in `projects.json`, draw its figure if it has a theme, and add a `project.json` to its repository.
 
 ## Building and previewing
 
