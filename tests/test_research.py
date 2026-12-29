@@ -56,6 +56,13 @@ class ResearchPages(unittest.TestCase):
             if item.get('manuscript'):
                 drawn=builder.question_figure(item['id'])
                 self.assertIn(drawn,landing);self.assertIn(drawn,self.output[item['_path']])
+    def test_projects_page_shows_the_front_page_cards(self):
+        page=self.output['projects/index.html'];data=json.loads((ROOT/'projects.json').read_text())
+        for theme in data['themes']:self.assertIn(builder.esc(theme['summary']),page)
+        for project in data['projects']:
+            self.assertIn(data['org']+'/'+project['repo'],page)
+            if project.get('theme'):
+                self.assertIn(builder.figure(project['repo']),page);self.assertIn(builder.esc(project['objective']),page)
     def test_front_page_opens_with_its_figure(self):
         landing=self.output['index.html']
         self.assertLess(landing.index('research-hero-figure'),landing.index('id="projects"'))

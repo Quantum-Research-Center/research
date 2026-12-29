@@ -256,20 +256,27 @@ def render(book):
         links = ([('Open the project', project_home(p))] if p.get('website') else []) + [('Repository on GitHub', f"{projects['org']}/{p['repo']}")]
         return '<ul class="contribution-outputs">' + ''.join(f'<li><a href="{esc(u)}">{label}</a></li>' for label, u in links) + '</ul>'
 
-    def project(p):
-        return (f'<li class="research-dossier research-card" id="{esc(p["repo"])}"><h3>{esc(p["title"])}</h3>'
-                + (f'<p>{esc(p["objective"])}</p>' if p.get('objective') else '')
-                + (f'<p>{esc(p["description"])}</p>' if p.get('description') else '')
-                + (f'<p class="contribution-meta">{esc(p["status"])}</p>' if p.get('status') else '') + project_links(p) + '</li>')
-    body = (site_crumbs(source, 'Projects') + '<header class="title-page"><p class="kicker">Research projects</p><h1>Projects</h1>'
-            '<p class="subtitle">From the assumptions of quantum theory to the limits of what can be inferred.</p></header>')
-    sections = []
-    for anchor, name, members in [(t['id'], t['title'], in_theme(t['id'])) for t in themes] + [('other-projects', 'Other repositories', in_theme(None))]:
-        if members:
-            body += (f'<section id="{esc(anchor)}" class="project-group"><h2>{esc(name)}</h2><ol class="research-dossiers">'
-                     + ''.join(project(p) for p in members) + '</ol></section>')
-            sections.append((anchor, name))
-    page(source, 'Projects', body, sections, description='Research projects on the assumptions and limits of quantum theory, on quantum systems, and on logic, agents and asteroids.')
+    def project_card(p, more=''):
+        """A project as a card: its figure when it has a theme, its title, and its objective or else its status."""
+        lead = p.get('objective') or p.get('status')
+        return (f'<li class="research-card" id="{esc(p["repo"])}">{figure(p["repo"]) if p.get("theme") else ""}'
+                f'<h3><a href="{esc(project_home(p))}">{esc(p["title"])}</a></h3>' + (f'<p>{esc(lead)}</p>' if lead else '') + more + '</li>')
+
+    def theme_section(anchor, title, summary, cards):
+        return (f'<section class="project-theme" id="{esc(anchor)}"><h2>{esc(title)}</h2>'
+                + (f'<p class="project-theme-summary">{esc(summary)}</p>' if summary else '') + f'<ol class="project-row">{cards}</ol></section>')
+
+    def project_details(p):
+        return (f'<p class="project-description">{esc(p["description"])}</p>' if p.get('description') else '') + project_links(p)
+    # The projects page: the front page's cards, with each project's description and links.
+    body = ('<header class="editorial-intro compact"><p class="eyebrow">Research</p><h1>Projects</h1>'
+            '<p>From the assumptions of quantum theory to the limits of what can be inferred.</p></header><div class="research-projects">')
+    for t in themes:
+        body += theme_section(t['id'], t['title'], t['summary'], ''.join(project_card(p, project_details(p)) for p in in_theme(t['id'])))
+    if in_theme(None):
+        body += theme_section('other-projects', 'Other repositories', '', ''.join(project_card(p, project_details(p)) for p in in_theme(None)))
+    outputs[source] = frame.page(source, 'Projects', 'Research projects on the assumptions and limits of quantum theory, on quantum systems, and on logic, '
+                                 'agents and asteroids.', body + '</div>', '<link rel="stylesheet" href="../research.css">')
 
     # The front page: the opening figure, the projects theme by theme, the questions field by field, and the students' work.
     source = 'index.html'
@@ -279,14 +286,10 @@ def render(book):
             f'To understand it is to understand why the line between the two falls where it does.</p></div>{hero_figure()}</header>'
             '<div class="research-projects" id="projects">')
     for theme in themes:
-        body += (f'<section class="project-theme" id="{esc(theme["id"])}"><h2>{esc(theme["title"])}</h2><p class="project-theme-summary">{esc(theme["summary"])}</p>'
-                 '<ol class="project-row">' + ''.join(
-                     f'<li class="research-card" id="{esc(p["repo"])}">{figure(p["repo"])}<h3><a href="{esc(project_home(p))}">{esc(p["title"])}</a></h3>'
-                     f'<p>{esc(p["objective"])}</p></li>' for p in in_theme(theme['id'])) + '</ol></section>')
+        body += theme_section(theme['id'], theme['title'], theme['summary'], ''.join(project_card(p) for p in in_theme(theme['id'])))
     pending = [p for p in in_theme(None) if p.get('status')]
     if pending:
-        body += '<ul class="pending-projects">' + ''.join(
-            f'<li class="research-card"><h3><a href="{esc(project_home(p))}">{esc(p["title"])}</a></h3><p>{esc(p["status"])}</p></li>' for p in pending) + '</ul>'
+        body += '<ul class="pending-projects">' + ''.join(project_card(p) for p in pending) + '</ul>'
     body += ('<p class="all-projects"><a href="projects/index.html">All projects and repositories</a></p></div>'
              '<section class="research-questions" id="questions"><h2>Research questions</h2>'
              '<p class="research-field-summary">A theory can be exact in its predictions and still leave us unsure what it says. '
