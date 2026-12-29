@@ -360,14 +360,13 @@ def part(built):
     the site's landing page, search and bar menu without a build of the site.
 
         pages: [[title, site path, kind, context, [place ids]]]  every page; the open questions in the order of the index
-        menu:  [[label, site path, note]]                       the questions, then the standing pages, the front page last
+        menu:  [[label, site path, note]]                       projects, students and questions, the front page last
     """
     site = lambda href: f'{frame.MOUNT}/{href}'
     kinds = {'question': 'Research question', 'category': 'Research', 'list': 'Research', 'page': 'Research'}
     pages = [[p['title'], site(p['href']), kinds[p['kind']], '', p.get('places', [])] for p in built['pages']]
-    menu = ([[p['title'], site(p['href']), ''] for p in built['pages'] if p['kind'] == 'question'][:8]
-            + [['Projects', site('projects/index.html'), ''], ['Students and contributions', site('students/index.html'), ''],
-               ['All research', site('index.html'), '']])
+    menu = [['Projects', site('projects/index.html'), ''], ['Students', site('students/index.html'), ''],
+            ['Research questions', site('index.html#questions'), ''], ['All research', site('index.html'), '']]
     return {'contract': 1, 'part': 'research', 'pages': pages, 'menu': menu, **project_figures_part()}
 
 
