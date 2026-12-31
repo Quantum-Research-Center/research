@@ -60,6 +60,15 @@ def consciousness():
     return out + arrow(180, 48, 72, 48, 'hot') + arrow(180, 48, 288, 48, 'hot') + text(180, 34, 'where is the cut?', 'hot-label')
 
 
+def measurement():
+    # Sharpness of two spin components at right angles, each from 0 to 1: one measurement gives both inside the unit circle.
+    return ('<path d="M110,165 L110,35 A130,130 0 0 1 240,165 Z" class="body"/><path d="M110,35 A130,130 0 0 1 240,165" class="hot"/>'
+            + line(110, 35, 240, 35, 'dim dash') + line(240, 35, 240, 165, 'dim dash') + arrow(110, 165, 268, 165) + arrow(110, 165, 110, 16)
+            + dot(240, 35, 'hotpt') + text(250, 32, 'both exact:', 'small hot-label', 'start') + text(250, 47, 'impossible', 'small hot-label', 'start')
+            + text(158, 118, 'measured') + text(158, 134, 'together') + text(190, 186, 'sharpness of one spin component', 'small')
+            + text(100, 96, 'sharpness', 'small', 'end') + text(100, 111, 'of the other', 'small', 'end'))
+
+
 def entanglement():
     # States by how they answer the partial-transpose test, drawn as nested regions; the labels sit in the regions.
     return ('<ellipse cx="180" cy="100" rx="172" ry="94" class="ln"/><ellipse cx="180" cy="116" rx="124" ry="66" class="hot"/>'
@@ -124,6 +133,8 @@ FIGURES = {
                         'No-cloning: no process turns one unknown state \\(\\ket{\\psi}\\) into two.', impossibilities),
     'consciousness': ('A chain from system to detector, eye, brain and observer, with a possible cut between each pair.',
                       'Von Neumann’s chain. The cut between what is measured and what observes can be placed at any link.', consciousness),
+    'measurement': ('A square of the sharpness of two spin components. A quarter disc inside it holds the pairs that one measurement can give; the corner where both are exact lies outside.',
+                    'Two spin components at right angles can be measured together if both are blurred enough: inside the curve one measurement gives both.', measurement),
     'entanglement': ('Nested regions of quantum states: separable states inside the states with a positive partial transpose, inside all states.',
                      'States with a positive partial transpose (PPT) are separable or bound entangled: no pure entanglement can be distilled from them. Whether bound entanglement also exists outside PPT is open.', entanglement),
     'quantumexperiments': ('A square graph of four photon paths and four pair sources equals the sum of its two perfect matchings, the terms 0000 and 1111.',
