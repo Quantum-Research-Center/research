@@ -378,11 +378,12 @@ def project_figures_part():
     """The projects as the front page leads with them, for the site's landing page: theme by theme, each project with
     its figure (project_figures.py) and its objective, and the stylesheet that draws the figures.
 
-        projects: [[theme title, [[title, address, objective, figure]]]]   css: the stamped address of research.css
+        projects: [[theme title, [[title, address, objective, figure, [place ids]]]]]   css: the stamped address of research.css
     """
     projects = load_projects()
     home = lambda p: f"{projects['site']}/{p['repo']}/" if p.get('website') else f"{projects['org']}/{p['repo']}"
-    themes = [[t['title'], [[p['title'], home(p), p['objective'], figure(p['repo'])]
+    themes = [[t['title'], [[p['title'], home(p), p['objective'], figure(p['repo']),
+                             p.get('places', []) if p.get('scope') != 'other' else []]
                             for p in projects['projects'] if p.get('theme') == t['id']]] for t in projects['themes']]
     css = re.search(r'href="(research\.css\?v=[^"]+)"', (ROOT / 'index.html').read_text())
     return {'projects': [t for t in themes if t[1]], **({'css': f'{frame.MOUNT}/{css.group(1)}'} if css else {})}
