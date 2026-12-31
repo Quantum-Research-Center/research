@@ -73,6 +73,24 @@
       ]
     },
     {
+      "title": "Entanglement",
+      "repo": "entanglement",
+      "theme": "systems",
+      "objective": "To establish what is known about entanglement and where that knowledge stops: how it is detected and measured, when one entangled state can be turned into another, and what changes when more than two parties share it.",
+      "description": "A map of the claims in this field, each linked to the publications behind it and marked as established, partly settled, conjectured, open, claimed or refuted.",
+      "question": "Which entangled states can be distilled into pure entanglement, and how can we tell?",
+      "website": true,
+      "places": [
+        "entanglement",
+        "bipartite-entanglement",
+        "multipartite-entanglement",
+        "entanglement-measures",
+        "entanglement-witnesses",
+        "entanglement-distillation",
+        "bound-entanglement"
+      ]
+    },
+    {
       "title": "Quantum experiments",
       "repo": "quantumexperiments",
       "theme": "systems",

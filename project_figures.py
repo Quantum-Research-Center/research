@@ -60,6 +60,13 @@ def consciousness():
     return out + arrow(180, 48, 72, 48, 'hot') + arrow(180, 48, 288, 48, 'hot') + text(180, 34, 'where is the cut?', 'hot-label')
 
 
+def entanglement():
+    # States by how they answer the partial-transpose test, drawn as nested regions; the labels sit in the regions.
+    return ('<ellipse cx="180" cy="100" rx="172" ry="94" class="ln"/><ellipse cx="180" cy="116" rx="124" ry="66" class="hot"/>'
+            '<ellipse cx="180" cy="134" rx="78" ry="32" class="body"/>' + text(180, 34, 'all states', 'small')
+            + text(180, 71, 'PPT', 'small') + text(180, 92, 'bound entangled', 'hot-label') + text(180, 139, 'separable'))
+
+
 def quantumexperiments():
     def square(x, y, s, sides):
         p = [(x, y), (x + s, y), (x + s, y + s), (x, y + s)]
@@ -117,6 +124,8 @@ FIGURES = {
                         'No-cloning: no process turns one unknown state \\(\\ket{\\psi}\\) into two.', impossibilities),
     'consciousness': ('A chain from system to detector, eye, brain and observer, with a possible cut between each pair.',
                       'Von Neumann’s chain. The cut between what is measured and what observes can be placed at any link.', consciousness),
+    'entanglement': ('Nested regions of quantum states: separable states inside the states with a positive partial transpose, inside all states.',
+                     'States with a positive partial transpose (PPT) are separable or bound entangled: no pure entanglement can be distilled from them. Whether bound entanglement also exists outside PPT is open.', entanglement),
     'quantumexperiments': ('A square graph of four photon paths and four pair sources equals the sum of its two perfect matchings, the terms 0000 and 1111.',
                            'Vertices are photon paths and edges are pair sources. Each perfect matching gives one term of the four-photon state.', quantumexperiments),
     'teleportation': ('A state enters a Bell measurement with half of an entangled pair; two bits go to the receiver, whose correction recovers the state.',
