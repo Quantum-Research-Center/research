@@ -79,6 +79,7 @@
       "objective": "To understand what happens in a quantum measurement and how much one measurement can reveal about several observables at once.",
       "description": "A map of the measurement problem, the answers proposed and the experiments that test them, together with the theory of joint measurements of observables that do not commute.",
       "question": "Why does a measurement have one outcome, and what can a single measurement tell us about several incompatible observables?",
+      "website": true,
       "places": [
         "measurement-problem",
         "compatible-observables",
