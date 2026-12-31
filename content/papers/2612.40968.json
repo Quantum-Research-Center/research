@@ -1,0 +1,45 @@
+{
+  "id": "2612.40968",
+  "topic": "computing",
+  "title": "Approximate Sampling Hardness of Ising Spin Dynamics at Polynomially Short Times",
+  "authors": "Minhyeok Kang, Joonsuk Huh",
+  "submitted": "2026-12-24",
+  "version": "v1",
+  "kind": "Theory (AI-assisted)",
+  "problem": "Ising dynamics with \\(\\sigma^x\\sigma^x\\) couplings is among the easiest quantum evolutions to run, and its short-time output amplitudes are permanents (or hafnians) of the couplings. Exact sampling was known to be hard only at exponentially short times, where the system almost never leaves its initial state, and approximate hardness needed conjectures about the output probabilities themselves, because the number of flipped spins is not conserved and a hard instance cannot be hidden among all outcomes.",
+  "result": "Minhyeok Kang and Joonsuk Huh show that at time \\(t=O((mn)^{-1/2})\\) the rescaled probability of any state with \\(m\\) flipped spins per group estimates \\(\\mathrm{Per}(B_{T,V})^2\\) within an additive \\(\\epsilon m!\\) for Gaussian couplings. Hiding a Gaussian matrix of random size in a window \\(|m-\\lambda|\\le\\sqrt\\lambda\\) that carries constant probability, they conclude that an efficient approximate classical sampler would collapse the polynomial hierarchy, under window versions of the permanent conjectures, and likewise with hafnians for general graphs.",
+  "significance": "It moves the hardness argument for Ising dynamics from exponentially short to polynomially short times, where outputs are observable, and replaces conjectures about a dynamical distribution by the familiar permanent and anticoncentration conjectures of boson sampling. The window trick is a general way to restore the hiding property when the quantity a sample reveals is not conserved.",
+  "limitations": "The result is conditional on window versions of the squared-permanent (or squared-hafnian) of Gaussians conjecture, supported here only for exact computation, and on anticoncentration conjectures. The time, error and tolerated total-variation distance are all polynomially small, and the couplings are i.i.d. Gaussian rather than the structured couplings of current hardware. Noise beyond total-variation closeness is not treated. The authors state that Anthropic's Claude Fable 5.2 and Google's Gemini 4 Neon assisted with construction details from the authors' intuitions, theoretical analysis and manuscript editing, and that they reviewed the outputs.",
+  "summary_basis": "Reviewed the v1 arXiv HTML on 27 December 2026: the AI statement, Sections I–II (setup, Lemma 1, Theorems 2, 4, 5, 11, 12, 14, 15 and the conjectures). Checked numerically on six spins that \\(\\braket{T,V|H^m}{\\uparrow^{2n}}=m!\\,\\mathrm{Per}(B_{T,V})\\), estimated \\(g_2(t)\\) by Monte Carlo on the same model (0.009 at \\(\\kappa=0.2\\), 0.066 at \\(\\kappa=0.5\\)), below the bound \\(\\kappa^2/(1-\\kappa^2)\\) of Lemma 1, and checked by hand that \\(\\binom nm^2e^{-\\lambda}t^{2m}m!=e^{-\\lambda}\\frac{\\lambda^m}{m!}\\prod_{j<m}(1-j/n)^2\\) with \\(\\lambda=n^2t^2\\). The appendix proofs were not checked line by line.",
+  "verified_on": "2026-12-27",
+  "methods_source_section": "Sections II.1–II.4; Appendix B",
+  "methods_basis": "The derivations follow the cited sections unless marked editorial. The transfer suggestions are editorial.",
+  "description": [
+    "Take \\(2n\\) spins in two groups with \\(H=\\sum_{i,j}B_{ij}\\sigma^x_i\\sigma^x_{n+j}\\) and start from all spins up. Each term flips one spin in each group, so reaching the state \\(\\ket{T,V}\\) with \\(m\\) spins down in each group needs at least \\(m\\) applications of \\(H\\), and the \\(m\\)-th order term counts perfect matchings between \\(T\\) and \\(V\\): the amplitude starts at \\((-it)^m\\mathrm{Per}(B_{T,V})\\). Computing permanents is #P-hard, which is the source of hardness, as in boson sampling.",
+    "Two obstacles stood between this and an approximate-sampling statement. Higher orders corrupt the permanent unless \\(t\\) is tiny, and at tiny \\(t\\) the system rarely leaves the initial state. And since \\(m\\) is not conserved, a classical sampler might put all its error on the very \\(m\\) where a hard instance sits. The paper's question is whether a time can be found where both problems are under control.",
+    "The authors rescale the leading term by \\(e^{-n^2t^2/2}\\), which absorbs the bulk of the higher-order terms on average, and prove that the remaining error is small relative to the signal once \\(mnt^2\\le\\kappa<1\\). The probability of landing at a given \\(m\\) then follows a Poisson law in \\(m\\) with mean \\(\\lambda=n^2t^2\\), so the window \\(|m-\\lambda|\\le\\sqrt\\lambda\\) carries constant total weight. Choosing \\(m\\) uniformly in that window and hiding a Gaussian matrix at a random \\(\\ket{T,V}\\) restores the hiding argument, and Stockmeyer counting turns a good sampler into a \\(\\mathrm{BPP}^{\\mathrm{NP}}\\) estimator of squared permanents.",
+    "Under the window conjectures this gives hardness at polynomially short times, with polynomially small error tolerances; the same argument with hafnians covers general coupling graphs. Whether the conjectures hold, and whether the tolerances can be made constant as in boson sampling, remain open."
+  ],
+  "methods": [
+    {
+      "technique": "Rescaled leading term as an additive estimator",
+      "explanation": "The leading-order amplitude alone is a poor estimator: its cross term with the higher orders averages to \\((e^{-n^2t^2/2}-1)t^{2m}m!\\), which is not small unless \\(t=o(1/n)\\). Multiplying the leading term by \\(e^{-n^2t^2/2}\\) makes the cross term average to zero and leaves an error controlled by \\(mnt^2\\).",
+      "math": [
+        "Write \\(f(t)=\\braket{T,V|e^{-iHt}}{\\uparrow^{2n}}\\) and \\(\\tilde a(t)=e^{-n^2t^2/2}(-it)^m\\mathrm{Per}(B_{T,V})\\). For \\(B\\) with i.i.d. standard Gaussian entries, \\(\\mathbb E[\\mathrm{Per}(B_{T,V})^2]=m!\\), so \\(\\mathbb E|\\tilde a|^2=e^{-n^2t^2}t^{2m}m!\\), and \\[\\mathbb E[p_{\\ket{T,V}}(t)]=(1+g_m(t))\\,\\mathbb E|\\tilde a|^2,\\qquad g_m(t)=\\frac{\\mathbb E|f-\\tilde a|^2}{\\mathbb E|\\tilde a|^2}.\\]",
+        "Lemma 1 bounds \\(g_m(t)\\le\\kappa^2/(1-\\kappa^2)\\) when \\(mnt^2\\le\\kappa<1\\). Chebyshev's inequality then makes the rescaled probability \\(p/(e^{-n^2t^2}t^{2m})\\) an additive \\(\\epsilon m!\\) estimate of \\(\\mathrm{Per}(B_{T,V})^2\\) with probability \\(1-\\delta\\) over \\(B\\), once \\(\\kappa\\le\\sqrt{\\delta^2\\epsilon^2/(\\delta^2\\epsilon^2+20)}\\) (Theorem 2). Since every submatrix of a Gaussian matrix is Gaussian, this holds for each fixed \\((T,V)\\)."
+      ],
+      "transfer": "When a short-time expansion gives a #P-hard leading coefficient, look for a deterministic prefactor (here the Gaussian average of the norm loss) that makes the leading term an unbiased approximation of the full amplitude; the error then scales with a second moment rather than the first."
+    },
+    {
+      "technique": "Hiding across a Poisson window",
+      "explanation": "Permutations of rows and columns hide a Gaussian matrix only among outcomes with the same \\(m\\), and a single \\(m\\) has probability of order \\(\\lambda^{-1/2}\\). The authors average over a window of \\(m\\) values whose total probability is constant, and make the conjecture itself range over a random matrix size.",
+      "math": [
+        "The expected weight of the sector with \\(m\\) flips per group is \\[M(m,t)=\\binom nm^2e^{-\\lambda}t^{2m}m!=e^{-\\lambda}\\frac{\\lambda^m}{m!}\\prod_{j=0}^{m-1}\\Bigl(1-\\frac jn\\Bigr)^2,\\qquad\\lambda=n^2t^2,\\] since \\(n!/(n-m)!=n^m\\prod_{j<m}(1-j/n)\\). Up to the product, which is close to 1 when \\(m^2\\ll n\\), this is a Poisson probability, so summing over \\(|m-\\lambda|\\le\\sqrt\\lambda\\) gives a constant.",
+        "The time must satisfy \\(mnt^2\\le\\kappa\\) for every \\(m\\) in the window; with \\(m\\le\\lambda+\\sqrt\\lambda\\) and \\(nt^2=\\lambda/n\\) this is \\(\\lambda(\\lambda+\\sqrt\\lambda)/n=\\kappa\\), so \\(\\lambda\\) grows like \\(\\sqrt{\\kappa n}\\). A sampler receives only the \\(n\\times n\\) Gaussian \\(B\\), which has the same distribution whatever \\((m,T,V)\\) was chosen, so it cannot concentrate its error on the hidden state; Theorem 5 shows that the window's actual weight is bounded below for most \\(B\\), not only on average."
+      ],
+      "transfer": "If the hardness-carrying statistic of a sampler is not conserved, hide the instance at a randomly chosen value of that statistic drawn from a window of constant total probability, and state the hardness conjecture for a random instance size."
+    }
+  ],
+  "status": "approved",
+  "approved_on": "2026-12-27"
+}

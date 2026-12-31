@@ -4,7 +4,11 @@ The research of the [Quantum Research Center](https://quantumresearch.center), s
 [quantumresearch.center/research/](https://quantumresearch.center/research/), the address research has always had.
 
 Each research question is developed as a model, a worked calculation, and an account of what is established and what is not.
-Each names the places of the quantum map it concerns. The front page opens with a figure of an entanglement experiment, then shows the Center's projects, the questions and the students' work as cards, each with a figure of its main idea.
+Each names the places of the quantum map it concerns. The front page opens with a figure of an entanglement experiment, then shows the Center's projects, the papers of the latest day, the questions and the students' work, with a figure of the main idea of each project, question and work.
+
+The selected arXiv papers, at [quantumresearch.center/research/papers/](https://quantumresearch.center/research/papers/), each have a page
+with the question, the result, its limits and the transferable methods derived. The list opens with a map of the works they rest on. They were part
+of the news until 31 December 2026.
 
 ## Layout
 
@@ -12,12 +16,19 @@ Each names the places of the quantum map it concerns. The front page opens with 
 |---|---|
 | `research.json` | the research questions by category, and the papers they cite |
 | `content/research/` | each question's manuscript: the question, the mathematics, known results, the frontier, the next investigation |
+| `content/papers/` | the selected arXiv papers, one JSON file each, and `_collection.json` |
+| `content/PAPERS.md`, `content/DAILY-PAPERS.md` | the procedures: curating papers, and the daily selection |
+| `scripts/paper_pages.py`, `scripts/paper_lists.py`, `papers.css`, `paper-browse.js` | the papers' pages, lists, feed and search |
+| `scripts/arxiv_papers.py`, `content/arxiv-inbox.json` | fetch the latest arXiv announcement, save full texts, approve selections |
+| `scripts/paper_editor.py`, `paper-review.js` | a local page for reviewing and approving paper candidates |
+| `scripts/citations.py`, `content/citations.json` | what each selected paper cites, from Semantic Scholar |
+| `scripts/research_map.py`, `research-map.js` | the research map at the top of the papers' page: papers at the rim, the works they share further in, by year; the most cited are named, and the panel beside it opens with an overview |
 | `projects.json` | which project repositories appear, their order and theme, and a copy of what each says about itself |
 | `project_sources.py` | reads each project's own `project.json` over that copy (see below) |
 | `project_figures.py` | the figure of each project on the front page; a project with a theme needs one |
 | `question_figures.py` | the front page's opening figure, and the figure of each question and of each student work; each needs one |
 | `students.json`, `templates/student.json` | the students' works (problem, approach, results, links) and who took part, and the template for a new entry (`templates/README.md`) |
-| `places.json` | the places of the quantum map each question page concerns |
+| `places.json` | the places of the quantum map each question and paper concerns |
 | `redirects.json` | old research addresses and where their content is now |
 | `assets/`, `scripts/research_figures.py` | the questions' plots, and the optional script that redraws them (NumPy, Matplotlib) |
 | `research.css`, `templates/reader.html.in` | the dossier styles and the reading-page template |
@@ -29,12 +40,13 @@ Each names the places of the quantum map it concerns. The front page opens with 
 
 The site and this repository share a few published files and nothing else.
 
-- **From the site.** `frame.py` reads two files: the frame, `assets/shell.json` (the bar, the footer, MathJax, the six fields and
-  their colours, the versions of the site's shared scripts and stylesheets), and the quantum map's places,
-  `quantum-map/data/places.json`. It reads them from a checkout of the site beside this one (`../quantumresearchcenter`), else from
+- **From the site.** `frame.py` reads three files: the frame, `assets/shell.json` (the bar, the footer, MathJax, the six fields and
+  their colours, the versions of the site's shared scripts and stylesheets), the quantum map's places,
+  `map/data/places.json`, and its proof moves, `map/moves.json`, which a paper's page shows under the method that makes one. It reads them from a checkout of the site beside this one (`../quantumresearchcenter`), else from
   the live site.
-- **To the site.** `build.py` writes `qrc.json`: every page served here with the places it concerns, and the projects with the places
-  they work on. The site keeps a copy (`content/components/research.json`, refreshed by
+- **From the news.** The news repository's `qrc.json` names the papers each article is about, and a paper's page links those articles.
+- **To the site and the news.** `build.py` writes `qrc.json`: every page served here with the places it concerns, each paper's arXiv id, date
+  and method names, and the projects with the places they work on. The news links the papers from it. The site keeps a copy (`content/components/research.json`, refreshed by
   `python3 scripts/components.py fetch research`). It uses that copy for:
   - the map's research layer and project areas;
   - the research pages listed on place cards;

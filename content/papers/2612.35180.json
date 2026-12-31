@@ -1,0 +1,47 @@
+{
+  "id": "2612.35180",
+  "topic": "information",
+  "title": "Strong additivity of minimum output von Neumann entropy for all qubit-input channels",
+  "authors": "Guocheng Zhen, Xin Wang",
+  "submitted": "2026-12-21",
+  "version": "v1",
+  "kind": "Theory (AI-assisted)",
+  "problem": "The minimum output entropy of a quantum channel measures how close to pure its output can be. If it were always additive, entangled inputs across two channel uses would never help, but Hastings showed in 2009 that additivity fails in high dimension. How small a channel can violate it was unclear, and even channels with a single-qubit input had not been settled.",
+  "result": "Guocheng Zhen and Xin Wang state a proof that the minimum output von Neumann entropy of every channel with a qubit input is additive with that of any other channel. The same holds for channels whose output has rank at most two on every pure input. A violation of additivity therefore needs input, output and environment dimensions of at least three.",
+  "significance": "For these channels the classical capacity equals the Holevo capacity of a single use, so it can be computed without considering many uses at once. For every bipartite state of rank two, the entanglement cost equals the entanglement of formation. The result confines the search for small counterexamples to channels of dimension three and above.",
+  "limitations": "The authors state that OpenAI's GPT-6.3 Astra generated all the mathematical derivations in the paper. It is a preprint, and we found no independent check of the proof. The method does not extend directly to three-dimensional inputs, because the three-term version of its key inequality fails. Whether two qutrit channels can violate additivity remains open.",
+  "summary_basis": "Reviewed the v1 arXiv HTML on 29 December 2026: Sections 1–6, the AI disclosure and the statements in the Supplemental Material. Checked the excess \\(\\frac14\\log(4096/2187)\\) in the three-term counterexample, and tested a weaker form of the two-term inequality, with the least entropy in the support in place of the entanglement of formation, on 400 random samples without a violation. The proofs in the Supplemental Material were not checked line by line.",
+  "verified_on": "2026-12-29",
+  "methods_source_section": "Sections 2–5",
+  "methods_basis": "The derivations follow the cited sections unless marked editorial. The transfer suggestions are editorial.",
+  "description": [
+    "A quantum channel generally adds noise, and its minimum output entropy \\(S_{\\min}\\) is the entropy of the purest state it can produce. Additivity asks whether \\(S_{\\min}(\\Phi\\otimes\\Psi)=S_{\\min}(\\Phi)+S_{\\min}(\\Psi)\\). Shor proved that the general form of this question is equivalent to several others, including whether entangled signals can raise the classical capacity of a channel. Hastings's counterexample answered it in the negative, but only for very large channels.",
+    "The authors work with an equivalent-looking but stronger statement about entanglement, called strong superadditivity of the entanglement of formation \\(E_F\\). For a state shared by two pairs of systems, it says that the total entanglement is at least the sum over the pairs. They prove it when one pair's state has rank at most two, or when every vector in its support has Schmidt rank at most two.",
+    "A channel with a qubit input is described by an isometry whose range is two-dimensional, so the first condition covers all of them, whatever the size of the output. The second covers channels whose output has rank at most two for each pure input, including examples with qutrit inputs that no earlier criterion reached.",
+    "The dimension bounds follow directly: any violation must use an input state of Schmidt rank at least three and channels with input, output and environment of dimension at least three. The authors do not know whether these bounds can be met together. The smallest open case is a pair of channels from qutrits to qutrits. Because the derivations are credited to an AI model, an expert check matters more than usual here."
+  ],
+  "methods": [
+    {
+      "technique": "A two-term entropy inequality for block sums",
+      "explanation": "A pure state on two pairs is written as a matrix, expanded in an orthonormal basis of the first pair's two-dimensional support. The key inequality bounds the entropy of the whole below by the entanglement of formation of the first pair plus the average entropy of the two blocks.",
+      "math": [
+        "Let \\(Z\\) be the coefficient matrix of a pure state across \\(BD:EF\\), and \\(\\{K_0,K_1\\}\\) an orthonormal basis of the support of the \\(BE\\) marginal. Then \\[Z=K_0\\otimes Y_0+K_1\\otimes Y_1,\\qquad p_i=\\|Y_i\\|_2^2,\\quad p_0+p_1=1.\\] With \\(S[Y]\\) the entropy of \\(YY^*/\\|Y\\|_2^2\\), the claim is \\[S[Z]\\ge E_F(B:E)+p_0S[Y_0]+p_1S[Y_1].\\]",
+        "Measuring \\(BE\\) in the basis \\(\\{K_0,K_1\\}\\) leaves \\(DF\\) in the pure states \\(Y_i/\\sqrt{p_i}\\) with probabilities \\(p_i\\). That is one decomposition of the \\(DF\\) state, so \\(p_0S[Y_0]+p_1S[Y_1]\\ge E_F(D:F)\\), and the inequality implies \\(S[Z]\\ge E_F(B:E)+E_F(D:F)\\).",
+        "For a channel \\(\\Phi\\) with isometry \\(V\\) from a qubit into \\(B\\otimes E\\), take \\(K_i=V|i\\rangle\\). For an output minimising the joint entropy, \\(E_F(B:E)\\ge S_{\\min}(\\Phi)\\) and the second term is at least \\(S_{\\min}(\\Psi)\\), which gives additivity since product inputs achieve equality. The analogue with three terms is false: the authors give an example that violates it by \\(\\frac14\\log(4096/2187)\\)."
+      ],
+      "transfer": "To prove additivity for a small system, expand in a basis of its support and look for a bound that keeps the block entropies of a particular measurement. That is stronger than the target and can be easier to vary."
+    },
+    {
+      "technique": "Classifying supports with Schmidt rank at most two",
+      "explanation": "When every vector in a subspace has Schmidt rank at most two, the subspace is a space of matrices of rank at most two. Known classification leaves only a few shapes. Most are covered by earlier work, and the last is a scaled space of skew-symmetric \\(3\\times3\\) matrices, treated by an entropy bound on six blocks.",
+      "math": [
+        "Every skew-symmetric \\(3\\times3\\) matrix has rank zero or two, because its determinant satisfies \\(\\det A=\\det A^{T}=(-1)^3\\det A\\) and so vanishes. Multiplying the rows by positive numbers keeps the rank, so the remaining supports are \\(K=\\Lambda\\mathcal A_3\\) with \\(\\Lambda=\\mathrm{diag}(d_1,d_2,d_3)\\).",
+        "For such a support \\(Z\\) has six off-diagonal blocks \\(Z_{ij}\\). Replace each block by its Hilbert–Schmidt norm, with signs chosen so that the resulting \\(3\\times3\\) matrix \\(L\\) lies in \\(K\\). The bound proved is \\[S[Z]\\ge S[L]+\\sum_{i\\ne j}\\|Z_{ij}\\|_2^2\\,S[Z_{ij}],\\] and the last sum plays the role of the measured average.",
+        "Editorial note on scope: with \\(\\Lambda=\\mathrm{diag}(1,2,3)\\) the support has rank three but Schmidt rank two, so only the second condition applies. The span of \\(I_3/\\sqrt3\\) and \\((E_{12}+E_{13}+E_{23})/\\sqrt3\\) has rank two but contains a vector of Schmidt rank three, so only the first applies. Neither condition implies the other."
+      ],
+      "transfer": "Before attacking an entropy inequality in general, classify the subspaces that satisfy the hypothesis. Matrix spaces of bounded rank have short classifications, and the hard case may be a single explicit family."
+    }
+  ],
+  "status": "approved",
+  "approved_on": "2026-12-29"
+}

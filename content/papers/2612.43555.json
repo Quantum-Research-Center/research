@@ -1,0 +1,47 @@
+{
+  "id": "2612.43555",
+  "topic": "computing",
+  "title": "Tight Quantum Query Bounds for Maximum Matching",
+  "authors": "Tianhang Lu, Runtian Ren, Shengcai Liu, Ke Tang",
+  "submitted": "2026-12-27",
+  "version": "v1",
+  "kind": "Theory (AI-assisted)",
+  "problem": "A maximum matching is the largest set of edges in a graph that share no vertex. How many entries of the graph's adjacency matrix must a quantum computer read to find one? The lower bound was about \\(n^{3/2}\\) for \\(n\\) vertices. Algorithms reaching it were known for bipartite graphs and some special families, but the best general one needed \\(n^{7/4}\\).",
+  "result": "Tianhang Lu, Runtian Ren, Shengcai Liu and Ke Tang close the gap up to logarithmic factors. Their bounded-error algorithm finds a maximum matching in any graph with \\(O(n^{3/2}\\log^{13}n)\\) queries. General graphs, where cycles of odd length cause the difficulty, are therefore no harder to query than bipartite ones.",
+  "significance": "Matching is a standard test of what quantum search can do for graph problems. The proof separates two costs that earlier methods tied together, the number of entries read and the number of edges found, by letting the algorithm pay more for entries that it expects to be edges. That tool applies to any decision tree that can predict its answers.",
+  "limitations": "The result counts queries and not running time. Between queries the algorithm optimises over a family of certificates that can be exponentially large, so it is not a practical method. The thirteen logarithmic factors make the saving over \\(n^{7/4}\\) appear only for enormous graphs.",
+  "summary_basis": "Reviewed the v1 arXiv HTML on 30 December 2026: Sections 1–4 and the proof of the final theorem, including Lemma 2 and the batch argument. The encoding by short walks and tree metrics in Sections 5 and 6 was read but not checked line by line.",
+  "verified_on": "2026-12-30",
+  "methods_source_section": "Lemma 2, Section 1.2, Section 4 and Theorem 11",
+  "methods_basis": "The derivations follow the cited sections unless marked editorial. The transfer suggestions are editorial.",
+  "description": [
+    "Reading the whole adjacency matrix takes about \\(n^2\\) queries. Quantum search saves the most when few of the entries searched turn out to be edges. Kimmel and Witter simulated a classical matching algorithm with about \\(\\sqrt n\\) phases, each of which may discover \\(n\\) edges. With \\(n^2\\) entries and \\(n^{3/2}\\) discoveries, the usual simulation costs the square root of the product, which is \\(n^{7/4}\\).",
+    "To do better, the number of discoveries that count fully must fall to about \\(n\\). The authors let the classical algorithm attach a weight to each entry before reading it. A heavy entry costs more to read but is cheaper to find occupied. If the algorithm can tell in advance which entries are probably edges, most discoveries can be made at high weight.",
+    "Knowing when to stop is the other problem. Edmonds showed that prices on vertices and on odd sets of vertices certify that a matching is largest, provided every edge has price at least one. The algorithm cannot check this for entries it has not read. It instead allows small deficits on unread pairs and shows that, on average over several price systems, excess prices elsewhere pay for them.",
+    "Most of the paper keeps the price systems short enough to describe, since the cost of learning from a surprise depends on the length of the description. Prices of vertices reached by short walks on known edges can be predicted from one another, and large odd sets are arranged in a tree. The authors say that they used OpenAI Codex to help design the algorithm, develop and check proofs, and draft the text. They give no time-efficient version."
+  ],
+  "methods": [
+    {
+      "technique": "Weights chosen before each query",
+      "explanation": "The standard way to turn a decision tree into a quantum algorithm charges every wrong guess equally. Here some edges are expected. The authors generalise the simulation so that the price of a positive answer can be lowered in exchange for a dearer query.",
+      "math": [
+        "Take a classical decision tree in which each query gets a weight \\(w>0\\) before its answer is seen. Suppose that on every path \\[\\sum_{\\text{all queries}}w\\le T,\\qquad\\sum_{\\text{positive answers}}\\frac1w\\le G .\\] Then the function has quantum query complexity \\(O(\\sqrt{TG})\\).",
+        "For the proof, give each input and each matrix entry a vector with one coordinate per node of the tree. At a visited node of weight \\(w\\), put \\(\\sqrt{\\alpha w}\\) if the answer is 0 and \\(1/\\sqrt{\\alpha w}\\) if it is 1. Two inputs that reach different leaves separate at exactly one node, where the two coordinates multiply to 1. This is the condition for a valid quantum adversary solution.",
+        "The squared length of the vectors is at most \\(\\alpha T+G/\\alpha\\), which equals \\(2\\sqrt{TG}\\) at \\(\\alpha=\\sqrt{G/T}\\). The matching algorithm achieves \\(T=\\widetilde O(n^2)\\) and \\(G=\\widetilde O(n)\\), and so \\(\\widetilde O(n^{3/2})\\) queries. With all weights equal to 1 the second bound would allow only about \\(n\\) edges to be found. At weight \\(\\sqrt n\\) it allows \\(n^{3/2}\\)."
+      ],
+      "transfer": "Whenever a classical algorithm has a prediction for its next answer, let the weight follow the confidence of the prediction. The quantum cost then depends on a sum of inverse weights over surprises, not on their number."
+    },
+    {
+      "technique": "Paying for deficits with surplus elsewhere",
+      "explanation": "A certificate must price every edge, including those never read. Requiring small deficits on all unread pairs at once is too expensive. The authors use several certificates and show that a pair whose deficit cannot be reduced must be overpriced by one of them.",
+      "math": [
+        "Let \\(H\\) be the known subgraph of \\(G\\), and \\(\\nu\\) the size of a maximum matching. Prices that cover \\(H\\) have a cost \\(C\\ge\\nu(H)\\) that bounds the total price of any matching. Apply this to a fixed maximum matching \\(M\\) of \\(G\\): \\[\\nu(G)-\\nu(H)+\\text{surplus on }M\\le C-\\nu(H)+\\text{deficit on }M .\\]",
+        "The algorithm works in batches, and each batch halves the target gap. Every unread pair \\(e\\) has a scale \\(a_e\\), at first 1, and an allowed deficit proportional to \\(a_e/\\log^3n\\). In each batch, either the scale is halved, or one of the covers built in that batch gives the pair a surplus of at least \\(a_e/4\\).",
+        "Let \\(A_i\\) be the sum of the scales on unread edges of \\(M\\) after batch \\(i\\). A scale that failed to halve leaves an extra \\(a_e/2\\), at most twice its surplus, so \\[A_i\\le\\frac{A_{i-1}}2+2\\sum_{\\text{covers}}\\text{surplus on }M .\\] The first inequality bounds that surplus by the target gap plus the deficits. The gap therefore falls geometrically, and once it is below 1 it is zero, because matching sizes are whole numbers."
+      ],
+      "transfer": "If a constraint cannot be enforced everywhere, use several approximate certificates and look for a potential in which failing to improve one term gives a gain in another. Integrality can then finish what the estimates cannot."
+    }
+  ],
+  "status": "approved",
+  "approved_on": "2026-12-30"
+}

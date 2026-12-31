@@ -1,0 +1,45 @@
+{
+  "id": "2612.39927",
+  "topic": "information",
+  "title": "A complete characterization of fermionic Gaussian unitaries in the Clifford hierarchy",
+  "authors": "Berta Casas, Paolo Braccia, Diego García-Martín",
+  "submitted": "2026-12-23",
+  "version": "v1",
+  "kind": "Theory (AI-assisted)",
+  "problem": "The Clifford hierarchy sorts gates by how far conjugation takes Pauli operators from the Pauli group, and it governs which gates can be teleported with simple corrections. Above level two it is not a group, and a full description of its levels is known only for one and two qubits and for special families such as diagonal gates. Which fermionic Gaussian (matchgate) unitaries lie in each level was open.",
+  "result": "Berta Casas, Paolo Braccia and Diego García-Martín prove that a generalized matchgate \\(U\\) lies in level \\(k\\) if and only if \\(U=C_LDC_R\\), with \\(C_L,C_R\\) matchgate-Cliffords and \\(D\\) a product of single-qubit \\(R^z\\) rotations by multiples of \\(\\pi/2^{k-1}\\). They give a similar normal form for particle-preserving matchgates and a polynomial-time test that, from a Majorana transfer matrix known to precision below \\(\\frac1{\\sqrt2}\\sin(\\pi/2^k)\\), certifies non-membership or returns the unique compatible gate in the level.",
+  "significance": "For this physically central family the hierarchy has a simple shape: every such gate is semi-Clifford, the set is closed under inversion at each level, and every level-three matchgate needs at most \\(n\\) \\(T\\) gates in one layer. Combined with the known synthesis of matchgate-Cliffords, this makes fault-tolerant costs of free-fermion simulation steps explicit.",
+  "limitations": "The characterization covers only Gaussian unitaries; the general hierarchy, where the generalized semi-Clifford conjecture fails at level five, is untouched. The membership test can certify only non-membership from finite-precision data, since an arbitrarily small change of angle leaves the hierarchy. The authors acknowledge the technical assistance of ChatGPT 5.6 and Claude Opus 5.5 in the proof of Theorem 1.",
+  "summary_basis": "Reviewed the v1 arXiv HTML on 27 December 2026: the full main text, Appendix A and the proof of Theorem 1 in Appendix B. Checked by brute-force recursion on two qubits that \\(R^{xx}(\\pi/4)\\) and \\(R^{xy-yx}(\\pi/4)\\) lie first in level 3 and \\(R^{xx}(\\pi/8)\\) in level 4, as Theorem 1 predicts, and that \\(R^{xx}(\\pi/3)\\) and the product \\(R^z_1(\\pi/4)R^{xx}(\\pi/8)\\), whose transfer matrix has a column with support three, lie in no level up to 5. Appendices C and D were not checked.",
+  "verified_on": "2026-12-27",
+  "methods_source_section": "Section III; Appendix A (Householder reflections); Appendix B (proof of Theorem 1)",
+  "methods_basis": "The derivations follow the cited sections unless marked editorial. The transfer suggestions are editorial.",
+  "description": [
+    "Level one of the hierarchy is the Pauli group; a gate is in level \\(k\\) when it conjugates every Pauli into level \\(k-1\\). Level two is the Clifford group, level three contains \\(T\\) and Toffoli. Through the Jordan–Wigner map, Pauli strings are products of Majorana operators \\(c_j\\), and a Gaussian unitary acts on them linearly, \\(Uc_jU^\\dagger=\\sum_kR(U)_{kj}c_k\\) with \\(R(U)\\) orthogonal. Gaussian Cliffords are exactly those whose \\(R(U)\\) is a signed permutation.",
+    "The question is which orthogonal matrices \\(R(U)\\) belong to gates of level \\(k\\). The proof runs by induction on \\(k\\) and uses one geometric fact: a unit vector \\(\\mathbf a\\) gives a unitary Majorana combination \\(c(\\mathbf a)=\\sum_ja_jc_j\\) whose own transfer matrix is the reflection \\(2\\mathbf a\\mathbf a^T-I\\). If \\(U\\) is in level \\(k\\), each \\(Uc_jU^\\dagger=c(\\mathbf a_j)\\), with \\(\\mathbf a_j\\) a column of \\(R(U)\\), is in level \\(k-1\\), and the induction hypothesis says what its transfer matrix can look like.",
+    "Level-\\((k-1)\\) transfer matrices have at most two nonzero entries per row, so each column \\(\\mathbf a_j\\) has support at most two, and on that support its angle is a multiple of \\(\\pi/2^{k-1}\\). The columns then assemble into a direct sum of \\(1\\times1\\) and \\(2\\times2\\) rotation blocks, up to signed permutations, which is the normal form. Conversely each dyadic \\(R^z\\) is in the right level, again by induction.",
+    "Consequences follow directly: all such gates are semi-Clifford, the lowest level of a gate is read off from the largest odd denominator, and particle-preserving gates replace some single-mode rotations by two-mode \\(R^{xy-yx}\\) rotations. The authors suggest that restricting to other physically motivated families may expose more of the hierarchy's general structure."
+  ],
+  "methods": [
+    {
+      "technique": "Householder reflections from Majorana vectors",
+      "explanation": "To use induction, one needs the transfer matrix of the conjugated Majorana \\(Uc_jU^\\dagger\\), which is itself a unitary in the hierarchy. The anticommutation relations make any unit-norm Majorana combination a unitary whose action on the Majoranas is a reflection.",
+      "math": [
+        "For real vectors, \\(\\{c(\\mathbf a),c(\\mathbf b)\\}=2\\,\\mathbf a^T\\mathbf b\\,I\\), so \\(c(\\mathbf a)^2=\\lVert\\mathbf a\\rVert^2I\\) and a unit \\(\\mathbf a\\) gives a Hermitian unitary. Then \\[c(\\mathbf a)\\,c(\\mathbf b)\\,c(\\mathbf a)=2(\\mathbf a^T\\mathbf b)c(\\mathbf a)-c(\\mathbf b)=c\\bigl((2\\mathbf a\\mathbf a^T-I)\\mathbf b\\bigr),\\] so the transfer matrix of \\(c(\\mathbf a)\\) is \\(H_{\\mathbf a}=2\\mathbf a\\mathbf a^T-I\\), which fixes \\(\\mathbf a\\) and reverses every direction orthogonal to it.",
+        "If every row of \\(H_{\\mathbf a}\\) has at most two nonzero entries, then \\(|\\operatorname{supp}\\mathbf a|\\le2\\): a row \\(i\\) in the support has off-diagonal entries \\(2a_ia_p\\) for each other \\(p\\) in the support, which excludes four or more; three would force all three diagonal entries \\(2a_i^2-1\\) to vanish, so \\(a_i^2=\\frac12\\), contradicting \\(\\sum a_i^2=1\\). On a two-element support \\(\\mathbf a=(\\cos\\phi,\\sin\\phi)\\) and \\(H_{\\mathbf a}\\) restricts to \\(\\mathrm{diag}(1,-1)\\,Q(2\\phi)\\), a signed permutation times a rotation by \\(2\\phi\\)."
+      ],
+      "transfer": "For questions about how a Gaussian or orthogonal-group gate acts on generators, translate each conjugated generator into a reflection and use sparsity of the reflection matrix to bound the support of the vector that defines it."
+    },
+    {
+      "technique": "Induction on dyadic angles",
+      "explanation": "The level of a gate depends on the angles in its rotation blocks. Comparing the angle \\(2\\phi\\) found in a column with the angles allowed one level down shows that each step up the hierarchy halves the allowed angle.",
+      "math": [
+        "By the induction hypothesis the reflection \\(H_{\\mathbf a_j}\\) is a signed permutation times rotation blocks with angles in \\(\\frac{\\pi}{2^{k-2}}\\mathbb Z\\). The rotation \\(Q(2\\phi)\\) found on the support of \\(\\mathbf a_j\\) must match one of them up to the signed permutation, \\[2\\phi=\\pm\\theta_q+\\ell\\frac\\pi2=(\\pm m_q+\\ell\\,2^{k-3})\\frac{\\pi}{2^{k-2}},\\qquad\\ell\\in\\mathbb Z,\\] so for \\(k\\ge3\\), \\(2\\phi\\in\\frac{\\pi}{2^{k-2}}\\mathbb Z\\) and \\(\\phi\\in\\frac{\\pi}{2^{k-1}}\\mathbb Z\\).",
+        "Orthogonality of the columns then forces two columns sharing a two-element support to form a \\(2\\times2\\) rotation block, and the whole of \\(R(U)\\) becomes a signed permutation of rotations by multiples of \\(\\pi/2^{k-1}\\), each realized by an \\(R^z\\) on one mode after matchgate-Clifford relabelling. Conversely, \\(D_kc_jD_k^\\dagger\\) is a Majorana times a product of \\(R^z\\) rotations with angles in \\(\\frac{\\pi}{2^{k-2}}\\mathbb Z\\), which lies in level \\(k-1\\) by induction, so \\(D_k\\) is in level \\(k\\)."
+      ],
+      "transfer": "When a hierarchy is defined by conjugation, look for a representation in which conjugation acts linearly; then a statement about one level becomes a constraint on matrix entries, and induction moves it up one level at a time."
+    }
+  ],
+  "status": "approved",
+  "approved_on": "2026-12-27"
+}

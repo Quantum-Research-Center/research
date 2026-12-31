@@ -1,0 +1,47 @@
+{
+  "id": "2612.35061",
+  "topic": "computing",
+  "title": "Improved Quantum Triangle Finding via Graph Collision",
+  "authors": "Arjan Cornelissen, Amin Shiraz Gilani, François Le Gall, Subhasree Patro, Xingyu Zhou",
+  "submitted": "2026-12-21",
+  "version": "v2",
+  "kind": "Theory (AI-assisted)",
+  "problem": "Triangle finding asks whether a graph on \\(n\\) vertices contains three mutually connected vertices, when the algorithm can only ask whether given pairs are joined. Le Gall's quantum algorithm of 2014 uses about \\(n^{5/4}\\) queries, and its exponent had not been improved since. The best known lower bound was far below it.",
+  "result": "Arjan Cornelissen, Amin Shiraz Gilani, François Le Gall, Subhasree Patro and Xingyu Zhou give a quantum algorithm with \\(\\widetilde O(n^{5/4-\\delta})\\) queries, where \\(\\delta=1/7328\\). The gain comes from a general reduction: a better algorithm for a simpler problem called graph collision, with exponent below \\(2/3\\), yields a triangle algorithm with exponent below \\(5/4\\). A recent graph collision algorithm with exponent \\(92/139\\) supplies the improvement.",
+  "significance": "The exponent \\(5/4\\) is not a natural barrier. The result also separates triangle finding from checking a Boolean matrix product, a closely related problem that needs \\(\\Omega(n^{5/4})\\) quantum queries, so triangle finding is polynomially easier. Because the reduction is general, any further progress on graph collision would lower the exponent again.",
+  "limitations": "The gain is tiny, about 0.00014 in the exponent, and matters for theory only. The gap to the lower bound, given in the paper as \\(\\Omega(n^{13/12})\\), stays wide. The bound counts queries and not running time. The authors state that GPT Astra 6 investigated whether better graph collision could help, which led them to the reduction, and that later versions simplified the proofs. Frédéric Magniez independently obtained an improvement at the same time.",
+  "summary_basis": "Reviewed the v2 arXiv HTML on 29 December 2026: Section 1 with the technical overview, the statements and main proofs of Sections 3–4, and the AI statement. Checked numerically that \\(\\alpha=92/139\\) gives \\(\\delta=(2-3\\alpha)/(4(76-75\\alpha))=1/7328\\) and that the listed sample sizes balance the cost terms. The nested quantum walk of Section 4.3 was not checked line by line.",
+  "verified_on": "2026-12-29",
+  "methods_source_section": "Sections 1.1, 4.1, 4.2 and 4.3",
+  "methods_basis": "The derivations follow the cited sections unless marked editorial. The transfer suggestions are editorial.",
+  "description": [
+    "Triangle finding is one of the standard test problems for quantum query algorithms. A search over all triples would use \\(n^{3/2}\\) queries, and successive ideas brought the exponent down to \\(5/4\\) in 2014. It then stayed there for twelve years, apart from a recent improvement by a factor smaller than any power of \\(n\\).",
+    "Fix one vertex \\(w\\) and mark its neighbours. A triangle through \\(w\\) is an edge with both ends marked. If the graph were known, finding such an edge would be the graph collision problem, for which better algorithms have recently appeared. The difficulty is that the edges are themselves unknown, so the algorithm must combine a search for marked vertices with queries to edges.",
+    "The authors handle this by first sampling a set \\(X\\) of vertices and setting aside every pair with a common neighbour in \\(X\\), which can be searched directly. The pairs that remain have few common neighbours in the whole graph, so for a typical centre \\(w\\) few of them are marked at both ends. When the two ends of the wanted edge each have few marked partners, a version of graph collision with edge queries finds it. When one end has many marked partners, a small random sample hits one of them, and that identifies the vertex worth checking.",
+    "Balancing the costs gives an exponent below \\(5/4\\) whenever graph collision has an exponent below \\(2/3\\). The authors point to a public repository where further bounds, obtained separately with a later AI model, are recorded. How far the exponent can fall is open, as is the true complexity of graph collision."
+  ],
+  "methods": [
+    {
+      "technique": "Sampling centres to make marked pairs rare",
+      "explanation": "A pair of vertices causes trouble for each of their common neighbours. Sampling a set of centres and removing pairs with a common neighbour inside it leaves only pairs with few common neighbours overall, which bounds the average number of marked pairs without knowing the graph.",
+      "math": [
+        "Let \\(X\\) be a uniform set of \\(x\\) centres and \\(H_X\\) the graph of pairs \\((u,v)\\) with no common neighbour in \\(X\\). A pair with \\(t\\) common neighbours survives with probability at most \\((1-t/n)^x\\le e^{-tx/n}\\). For \\(t=Cn\\log n/x\\) this is \\(n^{-C}\\), so with high probability every surviving pair has \\(O(n\\log n/x)\\) common neighbours.",
+        "Take samples of \\(a\\) vertices on each side. Each of the at most \\(a^2\\) sampled pairs in \\(H_X\\) is marked for at most \\(O(n\\log n/x)\\) of the \\(n\\) centres, so averaging over centres \\(w\\) \\[\\frac1n\\sum_wm_H(M_w)=\\widetilde O\\Big(\\frac{a^2}{x}\\Big),\\] where \\(m_H(M_w)\\) counts sampled pairs with both ends adjacent to \\(w\\).",
+        "Graph collision with edge queries then costs \\(\\widetilde O(a^\\alpha)\\) on average when \\(x\\ge a^{2-2\\alpha}\\). Searching over \\(n\\) centres costs a factor \\(\\sqrt n\\), and catching the right pair in the samples a factor \\(n/a\\): \\[\\frac na\\cdot\\sqrt n\\,a^\\alpha=\\frac{n^{3/2}}{a^{1-\\alpha}}.\\] Learning the sampled vertices' neighbours in \\(X\\) costs \\(2ax\\) queries, which is the competing term."
+      ],
+      "transfer": "When a search is slowed by objects shared among many instances, sample instances first: objects that are widely shared are found and removed cheaply, and those that survive are rare on average."
+    },
+    {
+      "technique": "Using a large marked degree as a signal",
+      "explanation": "The average bound allows one vertex to have many marked partners for a particular centre, which defeats graph collision. The same excess makes that vertex easy to recognise, because a small random sample of the other side is likely to contain one of its marked partners.",
+      "math": [
+        "Set \\(y=\\lceil a^{2-2\\alpha}\\rceil\\). If both ends of the wanted edge have at most \\(n/y\\) marked partners in \\(H_X\\), the expected number inside the sample is at most \\((n/y)(a/n)=a/y\\le a^{2\\alpha-1}\\), the degree that graph collision with edge queries tolerates.",
+        "If instead \\(u\\) has more than \\(n/y\\) marked partners, a uniform sample \\(Y\\) of size \\(y\\) misses all of them with probability at most \\[\\exp\\Big(-\\frac{y}{n}\\cdot\\frac ny\\Big)=e^{-1}.\\] So \\(u\\) is retained with probability at least \\(1-e^{-1}\\) by the test: marked, and adjacent in \\(H_X\\) to a marked vertex of \\(Y\\). The partner found need not complete the triangle; a final search does that at cost \\(\\widetilde O(n^{3/2}/\\sqrt y)\\).",
+        "Beating \\(n^{5/4}\\) needs \\(y\\) polynomially larger than \\(\\sqrt n\\) while \\(2ax\\) stays below \\(n^{5/4}\\) with \\(x\\ge y\\). Editorial check: at \\(\\alpha=2/3\\), \\(y=\\sqrt n\\) forces \\(a=n^{3/4}\\) and \\(ax\\ge n^{5/4}\\), with no room. For \\(\\alpha<2/3\\) the paper's balance gives \\[\\delta=\\frac{2-3\\alpha}{4(76-75\\alpha)},\\] which is positive, and equals \\(1/7328\\) at \\(\\alpha=92/139\\)."
+      ],
+      "transfer": "Split a search by whether the target is typical or heavy. A quantity that breaks the bound for the typical case often makes the heavy case detectable by a small random sample."
+    }
+  ],
+  "status": "approved",
+  "approved_on": "2026-12-29"
+}

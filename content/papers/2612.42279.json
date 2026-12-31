@@ -1,0 +1,47 @@
+{
+  "id": "2612.42279",
+  "topic": "information",
+  "title": "Absolutely PPT states have Schmidt number at most two",
+  "authors": "Nathan Regular, Andrew Dutka, Nathaniel Johnston",
+  "submitted": "2026-12-25",
+  "version": "v1",
+  "kind": "Theory (AI-assisted)",
+  "problem": "Some quantum states are so mixed that no global operation, however it is chosen, can make them fail the partial transpose test for entanglement. They are called absolutely PPT. It is an open question whether every such state is also free of entanglement. In larger systems, very little was known about how entangled they could be.",
+  "result": "Nathan Regular, Andrew Dutka and Nathaniel Johnston show that these states are at most weakly entangled. In any dimensions they are mixtures of pure states whose entanglement involves only two levels on each side: their Schmidt number is at most two. The previous general bound grew with the dimension, as the smaller local dimension minus one.",
+  "significance": "Whether a state is absolutely PPT can be read from its eigenvalues alone, so the result limits entanglement using nothing but the spectrum. It leaves one step to the full conjecture, from Schmidt number two to one. The authors also find the largest purity that guarantees Schmidt number at most \\(k\\), which generalises a well-known ball of separable states.",
+  "limitations": "The original question stays open: the theorem does not exclude an absolutely PPT state with two-level entanglement. The semidefinite test for Schmidt number at most \\(k\\) is sufficient and not necessary. The argument for the main theorem is specific to \\(k=2\\) and uses numerical constants that are exactly tight at one point.",
+  "summary_basis": "Reviewed the v1 arXiv HTML on 30 December 2026: the whole main text, following the proofs of Theorems 6 and 12 and Lemmas 14 and 15. Checked numerically that a family of extremal \\(k\\)-block-positive matrices in local dimensions 3 to 5 satisfies the spectral inequalities, that the purity constant is \\(1/5\\) for two qutrits with \\(k=2\\), and that the final scalar inequality holds with equality at \\(\\beta=1/2\\). The authors' Lean proof was not built.",
+  "verified_on": "2026-12-30",
+  "methods_source_section": "Theorems 3, 6 and 12, Corollary 8, Lemmas 13–15",
+  "methods_basis": "The derivations follow the cited sections unless marked editorial. The transfer suggestions are editorial.",
+  "description": [
+    "A state \\(\\rho\\) of two systems is PPT if it stays positive when one side is transposed. Every separable state passes this test, but some entangled states do too. If \\(U\\rho U^*\\) passes for every global unitary \\(U\\), only the eigenvalues of \\(\\rho\\) matter. Absolutely separable states are defined in the same way. The two sets are known to coincide when one side is a qubit, and all other cases are open.",
+    "The Schmidt number measures how many levels take part in the entanglement of a mixed state; it is one for separable states. Showing that it is at most \\(k\\) means showing that no witness for higher Schmidt number detects the state. Such witnesses are matrices that are nonnegative on all pure states of Schmidt rank at most \\(k\\), called \\(k\\)-block-positive. Because the question concerns only eigenvalues, one needs the possible spectra of these witnesses.",
+    "The first main step gives strong necessary conditions on those spectra: the first \\(\\binom{k+2}2-1\\) elementary symmetric polynomials of the eigenvalues are nonnegative. For \\(k=1\\) this is a known statement about trace and norm. For larger \\(k\\) it adds new inequalities, which lead to a semidefinite test, to the optimal purity bound, and to an answer to a question of An and Lee.",
+    "The second step combines the case \\(k=2\\), five inequalities, with a careful choice of vector in the absolute PPT condition. Together they show that no 2-block-positive matrix can detect an absolutely PPT state. The authors say that GPT Astra 6.3, Claude Sonnet 5.5 and Claude Fable 5.2 were used in developing the main theorem, and they provide a proof in Lean 4. Closing the gap from two to one will need information that these symmetric polynomials do not contain."
+  ],
+  "methods": [
+    {
+      "technique": "Spectral inequalities from Young diagrams",
+      "explanation": "A witness is positive only on vectors of low Schmidt rank, which says little directly about its eigenvalues. The authors look at the antisymmetric powers of the space, whose traces are symmetric functions of the eigenvalues, and find subspaces there on which the witness must act positively.",
+      "math": [
+        "Let \\(W\\) have eigenvalues \\(\\mu_1,\\dots,\\mu_{mn}\\). The elementary symmetric polynomial \\(e_j(\\mu)\\) equals \\(\\operatorname{Tr}(W^{\\wedge j})\\). Under local unitaries \\(U\\otimes V\\), the space \\((\\mathbb C^m\\otimes\\mathbb C^n)^{\\wedge j}\\) splits into irreducible parts labelled by Young diagrams with \\(j\\) cells. Each part is generated by the wedge of the vectors \\(e_r\\otimes e_c\\), with \\((r,c)\\) running over the cells of the diagram.",
+        "The span of those vectors consists of matrices supported on the diagram. If \\(j<\\binom{k+2}2\\), the diagram cannot contain the full staircase with \\(k+1\\) steps, so for some \\(a\\) the cell \\((a,k+2-a)\\) is missing. Everything then lies in the first \\(a-1\\) rows or the first \\(k+1-a\\) columns, which is \\(k\\) lines in total, and every matrix in the span has rank at most \\(k\\).",
+        "So \\(W\\), after any local rotation, is positive on this span, and its determinant there is nonnegative. Averaging over \\(U\\otimes V\\) gives the trace on the irreducible part up to a positive factor. Summing over diagrams, \\[e_j(\\mu)\\ge0\\qquad\\text{for }1\\le j\\le\\binom{k+2}2-1 .\\] A state is safe if its spectrum pairs nonnegatively with all such \\(\\mu\\). In particular \\(\\operatorname{Tr}\\rho^2\\le1/\\big(mn-\\binom{k+2}2+2\\big)\\) suffices, and this constant is the best possible."
+      ],
+      "transfer": "To constrain the spectrum of an operator that is positive on a set of vectors, take exterior powers and use the symmetry group of the set. Each irreducible part generated by a decomposable vector inside the set gives a nonnegative trace."
+    },
+    {
+      "technique": "Splitting the witness and testing with one vector",
+      "explanation": "The five inequalities alone do not finish the proof, since they ignore the PPT condition. The authors separate the few large eigenvalues of the witness from the rest, and use a test vector adapted to the remainder.",
+      "math": [
+        "Scale a 2-block-positive \\(W\\) to trace one and suppose that it has a negative eigenvalue. Set aside the largest eigenvalue and cap the others at some \\(a\\le1/4\\), writing \\(W=U+L\\) with \\(U\\ge0\\) and \\(L\\) the capped part. With \\(\\beta=\\operatorname{Tr}U\\), \\(f=\\|L\\|_F\\) and \\(t\\) the sum of the positive eigenvalues of \\(L\\), the spectral inequalities give \\[\\tfrac12\\le\\beta<1,\\qquad4f^2\\le1-\\beta,\\qquad2t^2\\le m(1-\\beta).\\]",
+        "For an absolutely PPT state, any vector with Schmidt coefficients \\(z_i\\) gives a condition on the spectrum: the numbers \\(z_i^2\\) and \\(\\pm z_iz_j\\), paired in any order with the eigenvalues of \\(\\rho\\), have nonnegative sum. Equal coefficients control the middle of the spectrum. A second choice, adjusted to the spacing of the remaining eigenvalues, controls the two ends.",
+        "These conditions show that \\(\\operatorname{Tr}(W\\rho)\\ge0\\) whenever \\[\\frac{f^2}\\beta+\\frac{t^2}{(m-1)(2-\\beta)}\\le(1-\\beta)\\Big(\\frac12+\\frac m{3(m-1)}\\Big).\\] Inserting the bounds on \\(f\\) and \\(t\\) reduces this to a convex function of \\(\\beta\\) on \\([\\frac12,1]\\). It holds with equality at \\(\\beta=\\frac12\\) and, for \\(m\\ge3\\), also at the other end. So no 2-block-positive matrix detects \\(\\rho\\), and its Schmidt number is at most two."
+      ],
+      "transfer": "When two families of inequalities are each too weak, split the object so that one family controls the size of each piece, and the other is applied with a test vector chosen for the smaller piece. A few scalar parameters then decide the problem."
+    }
+  ],
+  "status": "approved",
+  "approved_on": "2026-12-30"
+}

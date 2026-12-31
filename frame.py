@@ -69,8 +69,29 @@ def site_files():
     return path
 
 
-def page(source, title, description, body, assets=''):
-    """A complete page of this repository inside the site's frame, with its section marked in the bar."""
+@lru_cache(maxsize=None)
+def moves():
+    """The quantum map's proof moves, each with the places and papers that use it (the map repository's moves.json)."""
+    local = ROOT.parent / 'map/moves.json'
+    source = os.environ.get('QRC_MOVES') or (str(local) if local.is_file() else f'{SITE}/map/moves.json')
+    return _read(source)
+
+
+@lru_cache(maxsize=None)
+def news_pages():
+    """The pages of the news, from its manifest (the news repository's qrc.json): an article about a paper names it under
+    `papers`. Without the manifest the papers' pages only lack those links."""
+    local = ROOT.parent / 'news/qrc.json'
+    source = os.environ.get('QRC_NEWS') or (str(local) if local.is_file() else f'{SITE}/news/qrc.json')
+    try:
+        return _read(source)['pages']
+    except (OSError, ValueError):
+        return []
+
+
+def page(source, title, description, body, assets='', kind='website', mathjax=False):
+    """A complete page of this repository inside the site's frame, with its section marked in the bar. `kind` is its Open
+    Graph type; `mathjax` loads MathJax even where the page's own text has no TeX, for a script that writes some."""
     from html import escape
     from site_navigation import site_crumbs as crumbs
     f, root = shell(), up(source)
@@ -78,10 +99,10 @@ def page(source, title, description, body, assets=''):
     e = lambda value: escape(str(value), quote=True)
     url = f'{f["site"]["url"]}/{MOUNT}/{source.removesuffix("index.html")}'
     plain = re.sub(r'\\[()\[\]]', '', description)
-    social = (f'<meta property="og:type" content="website"><meta property="og:site_name" content="{e(f["site"]["name"])}">'
+    social = (f'<meta property="og:type" content="{kind}"><meta property="og:site_name" content="{e(f["site"]["name"])}">'
               f'<meta property="og:title" content="{e(title)} | {e(f["site"]["name"])}"><meta property="og:description" content="{e(plain)}">'
               f'<meta property="og:url" content="{e(url)}"><meta name="twitter:card" content="summary">')
-    mathjax = fill(f['mathjax']) if '\\(' in body or '\\[' in body else ''
+    mathjax = fill(f['mathjax']) if mathjax or '\\(' in body or '\\[' in body else ''
     bar = fill(f['bar']).replace(f'data-section="{SECTION}"', f'data-section="{SECTION}" aria-current="location"')
     if 'class="breadcrumbs' not in body:
         body = crumbs(source, title) + body

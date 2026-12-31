@@ -1,0 +1,47 @@
+{
+  "id": "2612.42933",
+  "topic": "information",
+  "title": "Entropy minimization by spin alignment on three quantum systems",
+  "authors": "Shumit Mitra",
+  "submitted": "2026-12-26",
+  "version": "v1",
+  "kind": "Theory (AI-assisted)",
+  "problem": "A source picks some of several quantum systems at random. We may prepare the chosen ones in any joint state, while the others are left in fixed noisy states. If we forget which were chosen, how low can the entropy of the mixture be? Leditzky and co-authors conjectured that entanglement never helps, in connection with the capacity of certain quantum channels.",
+  "result": "Shumit Mitra proves the conjecture for three systems of any finite dimension, with any selection probabilities, and even when the noisy states differ. The best choice is the simplest: put each chosen system in the most likely state of its own noise. This minimises the von Neumann entropy and every Rényi entropy of order up to two.",
+  "significance": "The spin alignment conjecture came from the study of platypus channels, whose capacities behave in unexpected ways and are hard to compute because coding over many uses might exploit entanglement. A proof for three sites removes that possibility for one more block length. The method also covers any number of systems when each belongs to at most three of the possible selections.",
+  "limitations": "The capacity question needs the statement for every number of systems, and the argument stops at four, where a system can belong to seven different selections. A stronger form of the conjecture, in terms of majorization, is already known to fail, so the general case cannot be taken for granted.",
+  "summary_basis": "Reviewed the v1 arXiv HTML on 30 December 2026: the whole main text. Checked the three-qubit example by diagonalisation (eigenvalues \\(3/4\\) and three times \\(1/12\\)), and compared 3,000 random entangled preparations with the aligned one at Rényi orders \\(1/2\\), 1, \\(3/2\\) and 2. None had lower entropy. The author's Lean proofs were not built.",
+  "verified_on": "2026-12-30",
+  "methods_source_section": "Theorem 1, Lemmas 2 and 3, Corollary 4 and Section 4",
+  "methods_basis": "The derivations follow the cited sections unless marked editorial. The transfer suggestions are editorial.",
+  "description": [
+    "Take three spins and choose two of them at random. The chosen pair can be prepared in any state, entangled or not, and the third spin points up with probability \\(3/4\\). If both chosen spins are set to point up, the final mixture has eigenvalues \\(3/4\\) and three times \\(1/12\\). An entangled pair changes how the three possible states overlap, and it is not obvious that this cannot make the mixture purer.",
+    "Mitra shows that it cannot. The proof changes one system at a time. For a chosen system it finds a single operation that replaces its part, in all the selections that contain it, by the most likely state of the noise. The operation keeps each state normalised and does not increase a certain determinant. After three such steps everything is aligned.",
+    "Why three systems? Each belongs to three selections other than the full set, and three normalisation conditions are just few enough for the operation to have rank one. With four systems there are seven conditions, and the paper shows by example that they can already exclude it. The full set is treated separately, so the result covers all eight subsets of three systems.",
+    "The paper also describes every optimal preparation for orders between zero and two, and for any number of systems all preparations that maximise the purity. The author says that GPT Astra 6.3 in Codex helped derive and prove these later results and write Lean 4 proofs of the paper's statements. The paper also cites a separate AI project that reported a Lean proof for three qubits. Four systems, and with them the capacity question, remain open."
+  ],
+  "methods": [
+    {
+      "technique": "Few constraints force a rank-one solution",
+      "explanation": "Aligning a system by hand would change different selections in different ways. One common operation is needed for all of them. The search for it can be written as minimising a concave function on a convex set, where the minimum sits at an extreme point.",
+      "math": [
+        "Fix a system \\(i\\), and let \\(\\sigma_1,\\dots,\\sigma_m\\) be its reduced states in the \\(m\\) selections that contain it. Consider the operators \\(T\\ge0\\) on the joint support of the \\(\\sigma_j\\) with \\(\\operatorname{Tr}(\\sigma_jT)=1\\) for all \\(j\\). This set is compact and convex, and it contains the projection \\(P\\) onto that support.",
+        "An extreme point of rank \\(r\\) has \\(r^2\\) real directions in which it could move inside its own support, and only \\(m\\) linear conditions to stop it. Extremality therefore needs \\(r^2\\le m\\). For \\(m\\le3\\) this gives \\(r=1\\), so \\(T=|v\\rangle\\langle v|\\). For \\(m=7\\), as with four systems, rank two is possible.",
+        "The mixture without the full selection is \\(H_0=Q_i\\otimes R+X\\), where \\(Q_i\\) is the noise of system \\(i\\), with largest eigenvalue \\(q_i\\) and eigenvector \\(e_i\\). For \\(t>0\\) and \\(B=(t+q_iR)^{-1}\\), the function \\(f(T)=\\log\\det\\big(1+X^{1/2}(T\\otimes B)X^{1/2}\\big)\\) is concave, so it is smallest at some \\(|v\\rangle\\langle v|\\). The map \\(|e_i\\rangle\\langle v|\\) then aligns system \\(i\\) in every selection, and \\[\\log\\det(t+H_0')=\\log\\det(t+Q_i\\otimes R)+f(|v\\rangle\\langle v|)\\le\\log\\det(t+H_0).\\]"
+      ],
+      "transfer": "If one operation must satisfy a few linear conditions, relax it to a positive operator, minimise a concave objective, and count constraints against \\(r^2\\). When fewer than four conditions apply, the relaxed problem has a pure solution at no cost."
+    },
+    {
+      "technique": "Entropy as an integral of determinants",
+      "explanation": "Entropy is awkward to compare directly, and the stronger majorization order is known to fail. The determinant of a shifted operator is easier, because adding a term changes it by a formula. Integrating over the shift recovers the entropies.",
+      "math": [
+        "Suppose that for every \\(t>0\\) the difference \\(\\Delta(t)=\\log\\det(t+H)-\\log\\det(t+H_{\\mathrm{al}})\\) is nonnegative, where \\(H_{\\mathrm{al}}\\) is the aligned mixture. For equal dimensions and traces, writing each logarithm as a sum over eigenvalues gives \\[S(H)-S(H_{\\mathrm{al}})=\\int_0^\\infty\\Delta(t)\\,dt .\\]",
+        "Similar integrals with weight \\(t^{\\alpha-1}\\) give \\(\\operatorname{Tr}H^\\alpha\\) for \\(0<\\alpha<1\\) and, with the opposite sign, for \\(1<\\alpha<2\\). The signs match those in the definition of Rényi entropy, so all these orders follow from one inequality. The orders 0 and 2 follow by continuity.",
+        "The selection of all three systems is added last. If it has probability \\(p\\) and state \\(\\varrho\\), then \\[\\frac{\\det(t+H_0+p\\varrho)}{\\det(t+H_0)}\\ge1+\\frac p{t+\\Lambda},\\] where \\(\\Lambda\\) is an upper bound for the eigenvalues of \\(H_0\\) that is attained by the aligned mixture. Alignment makes both this factor and \\(\\det(t+H_0)\\) as small as possible. If the entropies agree, \\(\\Delta\\) vanishes for all \\(t\\), so the spectra agree, which identifies the minimisers."
+      ],
+      "transfer": "When majorization is false or out of reach, compare \\(\\log\\det(t+H)\\) for all \\(t\\). It is weaker, behaves well under low-rank changes, and still controls every entropy whose function is an average of logarithms."
+    }
+  ],
+  "status": "approved",
+  "approved_on": "2026-12-30"
+}

@@ -1,0 +1,47 @@
+{
+  "id": "2612.45339",
+  "topic": "computing",
+  "title": "Fast Learning Requires Good Memory, Even Quantum Memory: A Tight Time-Space Lower Bound for Parity Learning",
+  "authors": "Yassine Hamoudi, Frédéric Magniez, Thomas Vidick, Pei Wu",
+  "submitted": "2026-12-28",
+  "version": "v1",
+  "kind": "Theory (AI-assisted)",
+  "problem": "A learner sees random equations about a secret string of \\(n\\) bits and must find the string. With about \\(n^2\\) bits of memory it can store \\(n\\) equations and solve them. Raz showed in 2016 that a classical learner with much less memory needs exponentially many samples. For quantum memory, only a linear number of qubits had been ruled out.",
+  "result": "Yassine Hamoudi, Frédéric Magniez, Thomas Vidick and Pei Wu prove that quantum memory does not help beyond constant factors. A learner with at most \\(\\kappa n^2\\) qubits, for any fixed \\(\\kappa<1/8\\), needs exponentially many samples to succeed with more than exponentially small probability. This matches, up to the constant, the memory needed to store the equations.",
+  "significance": "Quantum memory can be exponentially better than classical memory for some learning and streaming tasks, so its failure here is not automatic. Earlier quantum proofs could not exclude a memory of, say, \\(2n\\) qubits; this one treats bits and qubits together. It also gives a new and direct proof of Raz's classical theorem.",
+  "limitations": "The constant \\(1/8\\) comes from the proof and is not known to be optimal, since the obvious learner uses about \\(n^2\\) bits. The sample bound is \\(2^{cn}\\) with small \\(c\\), for example \\(c=1/100\\) at \\(\\kappa=1/10\\). The theorem is for noiseless parities, one of many learning problems for which classical memory bounds are known.",
+  "summary_basis": "Reviewed the v1 arXiv HTML on 30 December 2026: the introduction, the proof overview and Sections 3–7. Recomputed the exponents: the product bound for reaching a fixed system agrees with the lemma, and the final condition is \\(c<\\frac47(\\frac18-\\kappa)\\), which is \\(1/70\\) at \\(\\kappa=1/10\\). The authors' Lean development was not built.",
+  "verified_on": "2026-12-30",
+  "methods_source_section": "Theorem 3.1, Lemmas 4.4, 4.5 and 5.2, Sections 4–7",
+  "methods_basis": "The derivations follow the cited sections unless marked editorial. The transfer suggestions are editorial.",
+  "description": [
+    "Each sample is a random vector \\(a\\) together with the bit \\(a\\cdot x\\) for the secret \\(x\\). The learner may update its quantum memory in any way, but it sees each sample once. Raz's classical proof follows the learner's knowledge of \\(x\\) as a probability distribution at each memory state. A quantum memory has no definite state to condition on, and earlier quantum results therefore allowed a quantum part of only about \\(n/1000\\) qubits.",
+    "The authors compare the real learner with an imaginary process that is easier to analyse. Beside the memory it keeps a hidden list of at most \\(k\\) independent equations, and the memory looks as if \\(x\\) were a random solution of that list. While the list is short, the memory cannot reveal \\(x\\). Each new sample adds an equation, and when the list is full the process must forget some of them.",
+    "Forgetting changes the state, and the proof must show that a memory of limited size barely notices. The authors turn this into a game between a forgetting rule and a test that tries to detect it. For a given test, forgetting is costly only for lists that are essential, meaning that every equation in them matters. Memory size limits how many lists can be essential, and randomness of the samples makes each particular list unlikely.",
+    "The balance between these two counts gives the quadratic bound. The authors had worked on the question since 2020. They report that GPT 6.3 found a first proof, which they then simplified and rewrote, and that a Lean 4 formalization was written with Claude. The best constant is not known, and the paper does not treat other learning problems."
+  ],
+  "methods": [
+    {
+      "technique": "Simulating the learner with a list that forgets",
+      "explanation": "Quantum memory cannot be described by conditioning on its contents. The authors avoid the question of what the memory knows. They ask how its joint state with the secret could have been prepared, and keep that preparation simple at every step.",
+      "math": [
+        "The simulated process holds a hidden system \\(J\\) of at most \\(k\\) independent equations and a memory state that depends only on \\(J\\). The secret is uniform on the solutions of \\(J\\), of which there are at least \\(2^{n-k}\\). Whoever holds the memory therefore guesses \\(x\\) with probability at most \\(2^{k-n}\\), whatever the size of the memory.",
+        "A new sample adds one equation. If the list has \\(k\\) equations it is first replaced by a subsystem \\(J\\subset G\\). To hold a particular full system \\(G_*\\), the process must collect its \\(k\\) dimensions one at a time. When \\(i-1\\) of them are present, a fresh vector adds another only if it lies in a set of at most \\(2^{2k-i}\\) vectors, which has probability at most \\(2^{2k-i-n}\\).",
+        "Multiplying these probabilities over \\(i\\) and choosing the times at which they occur gives \\[\\Pr[G_*\\text{ at time }t]\\le\\binom tk\\,2^{-k(n-\\frac32k+\\frac12)} .\\] This holds for every forgetting rule, because the rule must act before the next vector is drawn. No fixed list of equations is ever likely."
+      ],
+      "transfer": "To limit an adversary with quantum memory, describe a way to prepare its state instead of its knowledge. A hidden classical record that is short by construction gives a guessing bound at once, and the work moves to showing that shortening it is cheap."
+    },
+    {
+      "technique": "Counting the systems that a test can use",
+      "explanation": "The forgetting rule may depend on the learner, but it must work against every test. A minimax argument reverses the order: for each test and each distribution of lists, find a rule that fools it. This works unless many lists are essential to that test.",
+      "math": [
+        "For a test \\(Q\\) and a system \\(J\\), let \\(q_J\\) be the best acceptance probability over memory states when \\(x\\) is uniform on the solutions of \\(J\\). Replacing \\(G\\) by \\(J\\subset G\\) costs at most \\(q_G-q_J\\). Call \\(G\\) essential if this exceeds \\(\\varepsilon\\) for every proper subsystem. If \\(G\\) is not essential, some rule costs at most \\(\\varepsilon\\).",
+        "For classical memory, fix a memory state and look at all systems that have it as their best state. If there are too many, Parseval's identity gives an equation shared by a fair fraction of them, then a second one, and so on. After \\(k\\) steps the systems left agree on \\(k\\) equations and are all the same. For a memory of dimension \\(S\\), quantum or classical, this gives \\[N_{\\mathrm{ess}}\\le S\\,\\varepsilon^{-2k}\\,2^{\\binom{k+1}2} .\\]",
+        "Adding the cost over \\(T\\) samples, \\[p_{\\mathrm{succ}}\\le2^{k-n}+T\\varepsilon+S\\binom T{k+1}\\varepsilon^{-2k}2^{-k(n-2k)} .\\] The last exponent is largest at \\(k=n/4\\), where \\(k(n-2k)=n^2/8\\). So \\(S=2^{\\kappa n^2}\\) with \\(\\kappa<1/8\\) loses. For \\(T\\le2^{cn}\\) and \\(\\varepsilon=2^{-3cn}\\), the leading exponent is \\((\\kappa-\\frac18+\\frac74c)n^2\\), which is negative for small \\(c\\)."
+      ],
+      "transfer": "When a resource of dimension \\(S\\) must respond to many hidden structures, fix a test and count the structures for which every part matters. The dimension enters once, as a factor, so the same count serves classical and quantum resources."
+    }
+  ],
+  "status": "approved",
+  "approved_on": "2026-12-30"
+}

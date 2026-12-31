@@ -1,0 +1,47 @@
+{
+  "id": "2612.41465",
+  "topic": "foundations",
+  "title": "Quantum Perfect Matchings: From Planar Structure to Undecidability",
+  "authors": "Ailian Chen",
+  "submitted": "2026-12-24",
+  "version": "v1",
+  "kind": "Theory",
+  "problem": "A perfect matching pairs up all vertices of a graph along its edges. In a game version, two players who cannot communicate must convince a referee that such a pairing exists, and shared entanglement sometimes lets them win when it does not. Cui, Mančinska, Nezhadi and Roberson asked which graphs allow this, and whether a computer can decide it.",
+  "result": "Ailian Chen answers both questions in opposite directions. For planar graphs entanglement never helps: a quantum perfect matching exists exactly when an ordinary one does, and the same holds for graphs with an even number of vertices drawn on a torus. For general graphs no algorithm can decide the question, even when the graph is connected and every vertex has exactly three neighbours.",
+  "significance": "Ordinary perfect matching is one of the classic problems with a fast algorithm, so the contrast with its quantum version is as sharp as it can be. The planar result ties the quantum advantage to the topology of the graph. The undecidability result also shows that no computable function of the graph's size bounds the dimension of entanglement a winning strategy may need.",
+  "limitations": "The results concern exact, finite-dimensional strategies. Strategies that win only approximately, and those with infinitely many degrees of freedom in the commuting-operator model, are not covered. The undecidability proof starts from Harris's theorem on quantum 3-colouring and gives no small example of a hard graph.",
+  "summary_basis": "Reviewed the v1 arXiv HTML on 30 December 2026: Sections 1–8 and the start of Section 9. Checked the explicit six-dimensional construction for the complete graph on seven vertices numerically: the 21 vectors resolve the identity at every vertex to within \\(10^{-15}\\), and disjoint edges have squared overlap \\(1/4\\). The gadget graphs of the final reduction were not checked case by case.",
+  "verified_on": "2026-12-30",
+  "methods_source_section": "Lemma 2.1, Theorems 1.1–1.3, Lemmas 6.1–6.2 and Section 6",
+  "methods_basis": "The derivations follow the cited sections unless marked editorial. The transfer suggestions are editorial.",
+  "description": [
+    "In a quantum perfect matching each edge \\(e\\) carries a projection \\(P_e\\), and at each vertex the projections of the incident edges add up to the identity. An ordinary matching is the case in which every \\(P_e\\) is 0 or 1. The complete graph on seven vertices has an odd number of vertices, so no ordinary perfect matching exists, yet it has a quantum one built from 21 vectors in six dimensions. The complete graph on five vertices has none.",
+    "Chen first asks how far a quantum matching can exceed a classical one. The relevant quantity is the rank of each projection divided by the dimension. For planar graphs these normalised ranks satisfy Edmonds' inequalities, which describe averages of ordinary matchings, so nothing new is possible. For other graphs the excess is limited by how many vertex-disjoint non-planar pieces the graph contains, and therefore by its genus.",
+    "The second half uses the seven-vertex graph as a building block. Its quantum matching is very rigid: every projection has the same rank, and disjoint edges always meet at the same angle. Removing an edge leaves a piece that must pass one projection unchanged from one end to the other. Such pieces act as wires that copy projections around a larger graph.",
+    "With wires in hand, Chen encodes quantum 3-colouring of an arbitrary graph, which Harris showed to be undecidable, into quantum perfect matching. Further steps bring the degree down to three. For every fixed connectivity \\(k\\ge2\\) the problem stays undecidable with maximum degree \\(k+1\\), while at maximum degree \\(k\\) every such graph with an even number of vertices has an ordinary perfect matching. The boundary is therefore exact."
+  ],
+  "methods": [
+    {
+      "technique": "Contracting a planar graph and counting ranks",
+      "explanation": "Edmonds' theorem says that matchings are governed by odd sets of vertices. To carry this to projections, one needs an odd set to be impossible to match internally. Arkhipov's argument for planar parity games supplies a contradiction, and Chen adds ranks so that it becomes an inequality.",
+      "math": [
+        "Put \\(A_e=I-2P_e\\), which squares to \\(I\\). At each vertex of a quantum perfect matching exactly one incident projection acts on each part of the space, so the product of the incident \\(A_e\\) is \\(-I\\). Take an odd set \\(U\\) whose induced graph is planar, and let \\(\\delta(U)\\) be the edges leaving it.",
+        "Contract a spanning tree of the graph on \\(U\\), keeping the cyclic order of labels from the drawing. Each contraction multiplies two vertex products and cancels the shared label, so the final cyclic word equals \\((-1)^{|U|}I=-I\\). If the labels on \\(\\delta(U)\\) are replaced by \\(I\\), the remaining labels occur in non-crossing pairs, because the drawing is planar. They cancel, and the word equals \\(I\\).",
+        "The two words differ by \\(2I\\), which has full rank \\(d\\), and changing one label \\(A_e\\) to \\(I\\) changes the word by rank at most \\(\\operatorname{rank}P_e\\). Therefore \\[\\sum_{e\\in\\delta(U)}\\operatorname{rank}P_e\\ge d .\\] With \\(x_e=\\operatorname{rank}P_e/d\\) and the vertex equations this is Edmonds' condition \\[\\sum_{e\\subset U}x_e\\le\\frac{|U|-1}2 .\\] The seven-vertex graph gives \\(7/2\\) instead of at most 3, which is possible only because it is not planar."
+      ],
+      "transfer": "When an algebraic identity rules out exact solutions, repeat the proof with some generators replaced by scalars and compare ranks. The contradiction becomes a lower bound on the total rank that had to be replaced."
+    },
+    {
+      "technique": "Trace identities that force rigidity",
+      "explanation": "A reduction needs gadgets whose quantum behaviour is completely controlled. Usually this requires solving for all operator solutions. Here a cubic trace identity, valid because the graph has few disjoint edges, does the job.",
+      "math": [
+        "Suppose a graph has no three disjoint edges, and let \\(S\\) be the sum of its edge projections, where projections of touching edges are orthogonal. In \\(\\operatorname{Tr}S^3\\) every product of three different edges contains two that touch. Cyclicity of the trace makes them adjacent, so the product vanishes. Counting what is left gives \\[\\operatorname{Tr}[S(S-I)(S-2I)]=0 .\\]",
+        "In a quantum perfect matching of the seven-vertex graph, similar manipulations give \\(P_eP_fP_e=\\frac14P_e\\) for any two disjoint edges, and every projection has rank \\(d/6\\). Now delete an edge \\(ab\\) and let \\(X\\) and \\(Y\\) be the projections missing at \\(a\\) and \\(b\\). With \\(V=X+Y\\), the trace identities give \\[3d=\\operatorname{Tr}(V^3+3V^2-V).\\]",
+        "The eigenvalues \\(t\\) of \\(V\\) lie between 0 and 2, where \\(9t-(t^3+3t^2-t)=t(2-t)(t+5)\\ge0\\). Hence \\(3d\\le9\\operatorname{Tr}V\\), that is \\(\\operatorname{Tr}(X+Y)\\ge d/3\\). If the surrounding graph makes this an equality, every eigenvalue of \\(V\\) is 0 or 2. That forces \\(X=Y\\) with rank \\(d/6\\), so the gadget copies a projection from \\(a\\) to \\(b\\)."
+      ],
+      "transfer": "To control operator solutions of a combinatorial constraint, look for a polynomial trace identity and compare it with a linear function on the allowed spectrum. The points of equality give rigidity without classifying representations."
+    }
+  ],
+  "status": "approved",
+  "approved_on": "2026-12-30"
+}

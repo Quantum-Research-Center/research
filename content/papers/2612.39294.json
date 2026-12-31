@@ -1,0 +1,47 @@
+{
+  "id": "2612.39294",
+  "topic": "foundations",
+  "title": "A Tsirelson-type theorem for quantum-input Bell scenarios",
+  "authors": "Ryo Takakura, Takayuki Miyadera",
+  "submitted": "2026-12-23",
+  "version": "v1",
+  "kind": "Theory (AI-assisted)",
+  "problem": "In an ordinary Bell test the two parties choose measurements using classical labels, and a theorem of Tsirelson shows that every two-outcome correlation can be produced with a maximally entangled state whose size depends only on the number of settings. When the inputs are themselves quantum states, more entangled states become detectable, but no counterpart of the theorem was known.",
+  "result": "Ryo Takakura and Takayuki Miyadera prove one. Any correlation of two-outcome measurements with \\(m\\) and \\(n\\) quantum inputs can be reproduced exactly by a maximally entangled state of local dimension \\(r=\\lceil\\sqrt{\\min\\{m,n\\}}\\,\\rceil\\), which is the smallest that works in general. The price is that the operators replacing the measurements may have norm above one, with product at most \\(2r^2\\), and some amplification of this kind is unavoidable.",
+  "significance": "The number of quantum inputs alone bounds the entanglement dimension needed, and far less is needed than Tsirelson's construction uses, whose dimension grows exponentially with the number of settings. The need for amplified operators marks a real difference from the classical-input case: with quantum inputs, some partially entangled states give correlations that no maximally entangled state can give with ordinary measurements.",
+  "limitations": "Operators with norm above one are not physical two-outcome measurements, so the simulation is a mathematical representation and not a laboratory recipe. The upper bound on the amplification grows as \\(r^2\\) and the proved lower bound only as \\(r\\), up to constants. The result covers two parties, two outcomes and finite-dimensional strategies. The authors state that ChatGPT helped with language, a simplification of the main proof and the construction of examples.",
+  "summary_basis": "Reviewed the v1 arXiv HTML on 29 December 2026: all sections and the AI statement. Implemented the simulation of Theorem 1 on random strategies, reproducing the correlations to \\(10^{-16}\\) with norm products far below the bound, and recomputed the two-input example, which gives \\(26/25\\). The Regev–Vidick value used for the lower bound was taken from the cited work.",
+  "verified_on": "2026-12-29",
+  "methods_source_section": "Theorem 1 and Sections IV.1–IV.4",
+  "methods_basis": "The derivations follow the cited sections unless marked editorial. The transfer suggestions are editorial.",
+  "description": [
+    "A Bell experiment with quantum inputs replaces the classical question given to each party by a quantum state. Each party measures the received state together with their half of a shared state and reports one of two outcomes. Because the inputs need not be distinguishable, such tests can reveal entanglement in states that never violate an ordinary Bell inequality.",
+    "In the ordinary case Tsirelson's theorem describes all correlations by inner products of vectors and realises them with a maximally entangled state and genuine two-outcome observables. The authors ask how much of this survives. They keep the inputs fixed, and allow the replacement operators to have any norm, recording how large it must be.",
+    "The dimension bound is sharp and small: two, three or four inputs on the side with fewer need only a pair of qubits. It cannot be reduced for suitable inputs, even if any operators and any shared state are allowed. The proof does not use the algebra behind Tsirelson's construction, and does not recover his norm bound when the inputs are classical.",
+    "Amplification is needed as soon as both parties have two inputs, and never when one party has only one. For many inputs a game due to Regev and Vidick shows that the product of norms must be at least of order \\(\\sqrt{\\min\\{m,n\\}}\\). Closing the gap between this and the upper bound of order \\(\\min\\{m,n\\}\\) is the main question left open."
+  ],
+  "methods": [
+    {
+      "technique": "Moving a correlation to an orthonormal operator basis",
+      "explanation": "Each quantum input induces an effective operator on the shared system. Only the span of those operators matters, and its dimension is at most the number of inputs. The span can be mapped onto Hermitian matrices of size \\(r\\), where a maximally entangled state computes exactly the inner product required.",
+      "math": [
+        "Let \\(m\\le n\\), and let \\(M^s,N^t\\) be the effective operators on \\(A\\) and \\(B\\) for inputs \\(s,t\\), so that \\(c(s,t)=\\mathrm{Tr}[(M^s\\otimes N^t)\\rho_{AB}]\\). On the real span of the \\(M^s\\) use the inner product \\((X,Y)=\\mathrm{Re}\\,\\mathrm{Tr}[\\rho_AXY]\\), with orthonormal elements \\(E^1,\\dots,E^q\\), \\(q\\le m\\le r^2\\). Then \\[c(s,t)=\\sum_{i=1}^qa^s_ib^t_i,\\qquad a^s_i=(E^i,M^s),\\quad b^t_i=\\mathrm{Tr}[(E^i\\otimes N^t)\\rho_{AB}].\\]",
+        "Both coefficients depend linearly on the input states, so \\(a_i^s=\\mathrm{Tr}[A^i\\tau^s]\\) and \\(b_i^t=\\mathrm{Tr}[B^i\\omega^t]\\) for fixed Hermitian operators. Choose an orthonormal Hermitian basis \\(H^i\\) of the \\(r\\times r\\) matrices, which has \\(r^2\\ge q\\) elements, and set \\[\\widetilde P=\\sum_iA^i\\otimes(H^i)^{T},\\qquad \\widetilde Q=r\\sum_iH^i\\otimes B^i.\\] The identity \\(\\langle\\Phi_r^+|X\\otimes Y|\\Phi_r^+\\rangle=\\frac1r\\mathrm{Tr}[X^{T}Y]\\) gives back \\(\\sum_ia_i^sb_i^t\\).",
+        "For the norms, the Gram matrix \\(G_{ij}=\\mathrm{Tr}[\\rho_AE^iE^j]\\) satisfies \\(G+G^{T}=2I\\), so \\(G\\le2I\\). With \\(\\sum_i(H^i)^2=rI\\) over the full basis, a Cauchy–Schwarz inequality for completely positive maps gives \\(\\|\\widetilde P\\|^2\\le2r\\) and \\(\\|\\widetilde Q\\|^2\\le2r^3\\), hence \\(\\|\\widetilde P\\|\\|\\widetilde Q\\|\\le2r^2\\)."
+      ],
+      "transfer": "When only finitely many inputs are probed, replace the physical systems by the span of the effective operators they induce. A maximally entangled state implements the inner product on that span, with dimension the square root of its size."
+    },
+    {
+      "technique": "Normalising a simulation to bound its amplification",
+      "explanation": "A linear functional of the correlation has a known maximum over all ordinary strategies with maximally entangled states. If a correlation exceeds that maximum, any simulation by a maximally entangled state must use operators whose norms make up the difference.",
+      "math": [
+        "The Regev–Vidick game \\(T_N\\) can be written as a linear functional \\(\\mathcal B_N\\) of the correlation with \\(2N+1\\) inputs per side, built from \\(I\\) and the operators \\(X^i=|0\\rangle\\langle i|+|i\\rangle\\langle0|\\) and \\(Y^i=-\\mathrm i(|0\\rangle\\langle i|-|i\\rangle\\langle0|)\\). General strategies reach values as near to 1 as desired, but those with maximally entangled states stay below \\(1/\\sqrt N\\).",
+        "Suppose \\(\\widetilde P,\\widetilde Q\\) and a maximally entangled state reproduce a correlation with \\(\\mathcal B_N\\ge1-\\varepsilon\\). Dividing each operator by its norm gives an ordinary strategy, so \\[1-\\varepsilon\\le\\|\\widetilde P\\|\\,\\|\\widetilde Q\\|\\cdot\\frac1{\\sqrt N},\\] and with \\(N=\\lfloor(\\min\\{m,n\\}-1)/2\\rfloor\\) the product of norms is at least \\((1-\\varepsilon)\\sqrt N\\).",
+        "For two inputs the paper uses a different functional \\(\\mathcal D\\), bounded by \\(\\|\\widetilde P\\|\\|\\widetilde Q\\|\\) for maximally entangled states, and a partially entangled pair of qubits with swap operators. Its correlation is \\(c(s,t)=(1019+5st)/1100\\) for \\(s,t=\\pm1\\), and \\[\\mathcal D=\\frac{1019}{1100}+\\frac5{44}=\\frac{26}{25}>1.\\] So at least 4% amplification is needed. Editorial note: the smallness of this example shows that the effect starts at the first non-trivial case, not how strong it can be there."
+      ],
+      "transfer": "A game whose value is lower for one class of resources becomes a lower bound on the overhead of simulating general resources with that class. Rescale the simulating operators and compare the two values."
+    }
+  ],
+  "status": "approved",
+  "approved_on": "2026-12-29"
+}

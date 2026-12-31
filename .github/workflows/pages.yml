@@ -1,6 +1,6 @@
 # Every push to main builds the research pages inside the site's frame and publishes them with GitHub Pages, which
-# serves them at quantumresearch.center/research/. The frame (bar, styles, MathJax, field colours) and the quantum
-# map's places are read from the live site; the daily run picks up changes to them. The tests run after the build
+# serves them at quantumresearch.center/research/. The frame (bar, styles, MathJax, field colours), the quantum map's
+# places and proof moves, and the news articles about our papers are read from the live site; the daily run picks up changes to them. The tests run after the build
 # and before publishing, so a failing change is never published. The build uses only the Python standard library.
 name: Pages
 
@@ -20,6 +20,8 @@ jobs:
     env:
       QRC_SHELL: https://quantumresearch.center/assets/shell.json
       QRC_PLACES: https://quantumresearch.center/map/data/places.json
+      QRC_MOVES: https://quantumresearch.center/map/moves.json
+      QRC_NEWS: https://quantumresearch.center/news/qrc.json
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6

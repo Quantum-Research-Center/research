@@ -1,0 +1,47 @@
+{
+  "id": "2612.45218",
+  "topic": "foundations",
+  "title": "Every pair of non-classical systems is entangleable: Barker's conjecture in infinite dimensions",
+  "authors": "Shun Umekawa, Koki Ono, Junxuan Wen",
+  "submitted": "2026-12-28",
+  "version": "v1",
+  "kind": "Theory (AI-assisted)",
+  "problem": "Suppose two physical systems need not obey quantum theory, only basic rules about states and measurements. Must they be able to share entanglement whenever neither is classical? The question goes back to work of Barker on convex cones in 1976 and is known as Barker's conjecture. Aubrun, Lami, Palazuelos and Plávala proved it for finite-dimensional systems, but the infinite-dimensional case remained open.",
+  "result": "Shun Umekawa, Koki Ono and Junxuan Wen prove it without any limit on dimension. Two systems can be entangled exactly when neither state space is a simplex, the shape that describes classical probabilities. They also show how little is needed to see it: some state built from three product terms is caught by some joint measurement effect built from three product terms, and two terms never suffice.",
+  "significance": "The theorem makes entanglement a consequence of non-classicality alone, with no use of Hilbert space, and now covers systems with infinitely many degrees of freedom, as in field theory or statistical mechanics. It also shows that a qubit is a sufficient partner: a system that cannot be entangled even with a qubit is classical.",
+  "limitations": "The proof is by contradiction, so it gives no explicit entangled state and no bound on how strongly the entanglement shows. The entanglement exists in the largest composite system that the rules allow, which need not be the one found in nature. Whether ordinary steering, without post-selection, always occurs for some state is left open.",
+  "summary_basis": "Reviewed the v1 arXiv HTML on 30 December 2026: Sections 1–4, the outline of Section 5, Proposition 5.7 with its proof, and the conclusion. The curvature estimates in Sections 5.4–5.6 (Lemmas 5.10–5.27) were followed only through the authors' outline and were not checked line by line.",
+  "verified_on": "2026-12-30",
+  "methods_source_section": "Theorems 3.5 and 5.2, Section 4, Proposition 5.7 and the outline in Section 5.1",
+  "methods_basis": "The derivations follow the cited sections unless marked editorial. The transfer suggestions are editorial.",
+  "description": [
+    "A general physical system can be described by an ordered vector space \\(A\\). Its positive elements are the possible measurement outcomes, and its states are the positive functionals that give the certain outcome probability one. For two systems there is a smallest cone of joint outcomes, made of product outcomes, and a largest cone, which contains everything that is nonnegative on product states. If the two cones agree, no joint state can be entangled.",
+    "The easy direction has been known since work of Namioka and Phelps in 1969: a classical system cannot be entangled with anything. The converse is hard because a non-classical state space can have almost any convex shape. The finite-dimensional proof relied on compactness and on reduction to small faces, and neither argument carries over directly to infinite dimensions.",
+    "Umekawa, Ono and Wen use a different handle. In a classical system every signed functional splits into a positive and a negative part in one way that works for all outcomes. In a non-classical system the best split depends on the outcome being tested. The authors measure this dependence as curvature, and show that if neither system is classical while no entanglement can be detected, the curvatures of the two systems demand incompatible things of each other.",
+    "The rank statement is sharp in both directions. Outcomes or states made of two product terms never reveal entanglement in the general setting, while three always suffice for some choice. The authors obtain consequences for operator systems, where matrices act as a quantum partner. What remains is to find explicit states and to measure how large the gap between the two cones is. The paper states that the GPT-6.1 Sol and GPT-6.2 Astra models assisted in developing and checking the arguments."
+  ],
+  "methods": [
+    {
+      "technique": "A modulus that is additive only for classical systems",
+      "explanation": "The authors needed a test of classicality that works in infinite dimensions and gives a number to argue with. They take the formula for the absolute value of a functional on a lattice and apply it to any ordered space, where it still makes sense but stops being additive.",
+      "math": [
+        "For a functional \\(\\ell\\) on an ordered space \\(V\\) and a positive \\(v\\), define \\[|\\ell|_{\\mathrm{RK}}(v)=\\sup_{-v\\le v'\\le v}\\ell(v').\\] If \\(-v\\le v'\\le v\\) and \\(-w\\le w'\\le w\\), then \\(v'+w'\\) lies between \\(-(v+w)\\) and \\(v+w\\). Hence \\(|\\ell|_{\\mathrm{RK}}(v+w)\\ge|\\ell|_{\\mathrm{RK}}(v)+|\\ell|_{\\mathrm{RK}}(w)\\), and the function is concave.",
+        "For a classical system the dual space is a lattice, and the function is the ordinary modulus \\(|\\ell|\\), which is additive. The converse also holds: if it is additive on the interior of the cone for every \\(\\ell\\), the system is classical. So a non-classical system has some \\(\\ell\\) for which the inequality is strict.",
+        "A strict inequality at two points says only that the function bends somewhere between them. To obtain usable curvature, one subtracts a linear term, adds \\(\\varepsilon t^2\\) and moves to the maximum along a line. There the normalised second difference obeys \\[\\Delta(t)\\ge\\lambda t^2\\] for small \\(t\\) with some \\(\\lambda>0\\). This turns the word non-classical into a quadratic lower bound."
+      ],
+      "transfer": "When a property is defined by the existence of a lattice or other rigid structure, take a formula that computes something in that structure, use it outside, and measure its failure. A defect that is a concave function can be localised and turned into a rate."
+    },
+    {
+      "technique": "Steering after post-selection as a three-term witness",
+      "explanation": "A direct search for an entanglement witness has too much freedom. The authors ask instead whether measurements on one side can prepare incompatible ensembles on the other, once a chosen outcome has been kept. Any such incompatibility gives a witness with only three terms.",
+      "math": [
+        "Split one outcome of \\(B\\) in two ways, \\(b=b_1+b_2=b'_1+b'_2\\). A joint state \\(\\omega\\) sends these to two splittings of the same functional on \\(A\\). They are compatible if there are positive \\(w_{ij}\\) with \\[\\sum_jw_{ij}=\\hat\\omega(b_i),\\qquad\\sum_iw_{ij}=\\hat\\omega(b'_j).\\] A separable state always gives compatible splittings.",
+        "If they are not compatible, a separating hyperplane gives \\(a_1,a_2,a'_1,a'_2\\in A\\) with \\(a_i+a'_j\\ge0\\) for all \\(i,j\\), and the element \\[c=\\sum_ia_i\\otimes b_i+\\sum_ja'_j\\otimes b'_j\\] satisfies \\(\\omega(c)<0\\). It is nonnegative on product states because the smaller \\(a_i\\) value and the smaller \\(a'_j\\) value add to something nonnegative. Substituting \\(b'_2=b_1+b_2-b'_1\\) leaves three product terms.",
+        "Now assume that no three-term outcome detects any three-term state. Then no three-term state steers in this sense, and this limits how fast the modulus of either system can curve. Following the bound to its extreme produces functionals on each side for which \\[\\omega_n=\\rho^A_n\\otimes\\rho^B_n+\\sigma^A_n\\otimes\\sigma^B_n+\\tfrac12\\,\\delta^A_n\\otimes\\delta^B_n\\] is a valid state that violates it: the assumption would require \\(1\\le27/32\\)."
+      ],
+      "transfer": "To prove that a witness of low complexity exists, state a compatibility problem with few variables and apply separation to it. The number of terms in the witness is then fixed by the number of constraints, whatever the dimension of the spaces."
+    }
+  ],
+  "status": "approved",
+  "approved_on": "2026-12-30"
+}

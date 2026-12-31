@@ -1,0 +1,45 @@
+{
+  "id": "2612.41419",
+  "topic": "information",
+  "title": "Classical Obfuscation of Quantum Channels",
+  "authors": "Atul Mantri",
+  "submitted": "2026-12-24",
+  "version": "v1",
+  "kind": "Theory (AI-assisted)",
+  "problem": "An obfuscator turns a program into one with the same behaviour that hides how it works. For quantum circuits, every general construction so far outputs a quantum state holding authenticated magic states, so the evaluator needs quantum memory between uses; classical obfuscated programs were known only for restricted classes such as Clifford, null or pseudo-deterministic circuits. Whether a non-interactive classical obfuscator can handle every quantum channel was left open by several recent works.",
+  "result": "Atul Mantri constructs one in the classical oracle model from post-quantum one-way functions: a public string plus hidden classical functions, queried in superposition, implement any polynomial-size circuit's channel with exponentially small diamond-norm error, even on entangled inputs. Security is simulation-based relative to an ideal functionality answering forward, inverse and complex-conjugate queries to a random Stinespring dilation, which implies indistinguishability obfuscation; the paper proves unconditionally that any correct classical obfuscator yields such queries, so the construction is best possible among classical programs.",
+  "significance": "A quantum program can now be shipped, stored and copied as classical data, with only oracle access hidden, and without magic states. The paper also pins down exactly what any classical obfuscation must leak (inverse and conjugate access), shows that \\(\\omega(\\log\\lambda)\\) qubits of quantum state are necessary and sufficient to remove conjugate queries, and gives a plain-model impossibility for one-qubit phase gates.",
+  "limitations": "The main result is in the classical oracle model, an idealization; the compilation to a pseudorandom-oracle model needs further assumptions, including functional encryption and security of an ideal obfuscator. In the plain model no correct classical obfuscator achieves simulation security even for one-qubit phase gates, and plain-model iO for all channels is open. The author states that GPT-6.2 Astra contributed substantially to the main mathematical ideas, including the gate-teleportation construction and the converse, and to the constructions and proofs; GPT-6.3 Astra and Claude Fable 5.2 were used to find errors, extend results and restructure the paper.",
+  "summary_basis": "Reviewed the v1 arXiv HTML on 27 December 2026: the introduction, the results (Theorems A and B and the small-state, verification and plain-model statements), the AI disclosure and Sections 2.1–2.2 of the technical overview. Checked numerically on four qubits that conjugating \\(X_1X_{1^\\prime}\\) by \\(\\mathrm{CCZ}_{123}\\) gives \\(X_1X_{1^\\prime}\\mathrm{CZ}_{23}\\), the identity behind the classical AND step. The security proofs (Sections 4–6, Appendices A–K, about 66,000 words in all) were not checked.",
+  "verified_on": "2026-12-27",
+  "methods_source_section": "Sections 1 and 2.1–2.5 (technical overview); Section 3.3 (ideal functionality)",
+  "methods_basis": "The derivations follow the cited sections unless marked editorial. The transfer suggestions are editorial.",
+  "description": [
+    "A classical oracle can only permute computational basis states, with real entries. It cannot carry a secret phase, since querying it on a basis state reveals the phase, and anyone holding the program can run it as many times as they like, backwards, or with every amplitude conjugated. Earlier quantum obfuscators relied on exactly what a classical program lacks: authenticated magic states and a secret Pauli-\\(Z\\) one-time pad held in a quantum state.",
+    "The construction moves the circuit out of the state and into classical functions of measurement outcomes. The evaluator queries the oracles to prepare a circuit-independent state of coset-encoded \\(\\ket{+}\\) qubits, with no magic states, and teleports every gate through Bell pairs. Measurement bases are public; what the outcomes mean, and which Pauli corrections follow, is decided inside the oracles. For a \\(\\mathrm{CCZ}\\) gate the relevant Bell observable becomes diagonal in a product basis, so the non-Clifford step is a classical AND computed by the oracle.",
+    "To prove security without a \\(Z\\) pad, the analysis conditions on auxiliary random subspaces so that encodings of \\(\\ket{+}\\) and \\(\\ket{-}\\) become statistically close; to survive unlimited copying it uses \\(2^\\lambda\\) independent instances with pseudorandom keys; and to hide which circuit was used, it applies the input correction only when all ancillas are \\(\\ket{0}\\), so the simulated view depends only on the channel. The ideal functionality samples one Haar-random unitary on the environment of a Stinespring dilation, which removes the dependence on the circuit.",
+    "The converse is the conceptual part: from any correct classical obfuscated program one can efficiently implement forward, inverse and conjugate queries to that functionality, without computational assumptions. So no classical obfuscator can hide more, and this one hides that much. What a plain string, without oracles, can achieve for general channels remains open."
+  ],
+  "methods": [
+    {
+      "technique": "Non-Clifford gates as classical functions of teleportation outcomes",
+      "explanation": "Magic states are what let earlier schemes apply a \\(T\\) or \\(\\mathrm{CCZ}\\) gate under encryption, and a classical program cannot hold them. Gate teleportation through ordinary Bell pairs avoids them if the measurement that implements the gate can be made diagonal in a public product basis, with the nonlinearity pushed into the classical decoding of outcomes.",
+      "math": [
+        "Teleport qubits 1, 2, 3 through Bell pairs whose first halves are \\(1^\\prime,2^\\prime,3^\\prime\\). Applying \\(\\mathrm{CCZ}\\) before a Bell measurement is the same as measuring the conjugated observables. Since \\(\\mathrm{CCZ}\\) commutes with \\(Z\\)'s and \\(\\mathrm{CCZ}\\,X_1\\,\\mathrm{CCZ}=X_1\\mathrm{CZ}_{23}\\), \\[\\mathrm{CCZ}\\,(X_1X_{1^\\prime})\\,\\mathrm{CCZ}=X_1X_{1^\\prime}\\mathrm{CZ}_{23}.\\]",
+        "This operator is diagonal in the \\((X,X,Z,Z)\\) basis of \\((1,1^\\prime,2,3)\\): on outcomes \\(x_1,x_{1^\\prime}\\in\\{0,1\\}\\) for the \\(X\\)'s and \\(z_2,z_3\\) for the \\(Z\\)'s its eigenvalue is \\((-1)^{x_1\\oplus x_{1^\\prime}\\oplus z_2z_3}\\). The measurement is therefore a public product-basis measurement followed by computing \\(x_1\\oplus x_{1^\\prime}\\oplus z_2z_3\\), and the only non-linear part, \\(z_2z_3\\), is an AND gate the oracle evaluates on decoded bits. All corrections that remain are Pauli operators, which the oracles track classically."
+      ],
+      "transfer": "To evaluate a diagonal non-Clifford gate under classical control, conjugate the Bell observables by the gate; when the result is a Pauli times a Clifford diagonal in a product basis, the gate reduces to a Boolean function of measurement outcomes."
+    },
+    {
+      "technique": "An ideal functionality that depends only on the channel",
+      "explanation": "Simulation security needs a target that reveals the channel and nothing about the circuit. Different circuits for one channel give Stinespring dilations that differ by a unitary on the environment, and a classical program can always be run in reverse and conjugated, so the target must offer those queries too.",
+      "math": [
+        "Any circuit for \\(\\Phi\\) defines an isometry \\(V:X\\to B\\otimes E\\) with \\(\\Phi(\\rho)=\\operatorname{tr}_E V\\rho V^\\dagger\\); two such isometries satisfy \\(V^\\prime=(I_B\\otimes L)V\\) for a unitary \\(L\\) on \\(E\\). Sampling a Haar-random \\(L_\\star\\) and using \\((I_B\\otimes L_\\star)V\\) gives a distribution that, by invariance of the Haar measure, depends only on \\(\\Phi\\) and the environment size \\(e\\).",
+        "Identify \\(B\\otimes E\\) with \\(X\\otimes A\\) and add a flag qubit. The unitary \\(G\\) maps \\(\\ket0_{\\mathrm{fl}}\\ket\\psi_X\\ket0_A\\) to \\(\\ket1_{\\mathrm{fl}}(I_B\\otimes L_\\star)V\\ket\\psi\\) and back, acting as the identity elsewhere, so the flag selects forward or inverse use. The functionality gives controlled access to \\(G\\) and to its entrywise conjugate \\(\\overline G\\). Taking \\(2^e/(|X||B|)\\) superpolynomial makes it efficiently implementable from any circuit for \\(\\Phi\\), and the converse shows that every correct classical obfuscated program implements it."
+      ],
+      "transfer": "When defining what an obfuscated or encrypted quantum process may reveal, randomize over the purification with a Haar unitary on the environment, and include every operation the representation permits (here inversion and complex conjugation) in the ideal oracle."
+    }
+  ],
+  "status": "approved",
+  "approved_on": "2026-12-27"
+}

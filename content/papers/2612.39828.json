@@ -1,0 +1,45 @@
+{
+  "id": "2612.39828",
+  "topic": "foundations",
+  "title": "Entanglement on a plate, served by classical gravity",
+  "authors": "Isaac Layton, Emanuele Panella",
+  "submitted": "2026-12-23",
+  "version": "v1",
+  "kind": "Theory (AI-assisted)",
+  "problem": "Proposed tests of quantum gravity look for entanglement between two masses that interact only gravitationally, on the assumption that classical gravity acts by local operations and classical communication and so cannot entangle. Recent classical-quantum models seemed to entangle, but only with a short-distance smearing of the mass density that also changes the inverse-square law. Whether the standard Diósi–Penrose model of classical gravity entangles without such regularization was disputed.",
+  "result": "Isaac Layton and Emanuele Panella show that it does: for two massive plates whose superposed positions interleave, the Diósi–Penrose model generates entanglement with no regularization, at a rate \\(\\sqrt2-1\\) times that of unitary quantum gravity, which they prove is the maximum for any classical gravity model in their qubit framework. Conditioned on the classical field, the rate equals the quantum-gravity rate for every geometry.",
+  "significance": "Entanglement between masses is therefore not, by itself, a proof that gravity is quantum: the most-studied classical model produces it in the right geometry. The cause is the nonlocal noise kernel, which acts like a joint measurement of both masses; implementing it locally would require entangled probes, so models with nonlocal kernels sit uneasily in the classical class. A rate gap of \\(\\sqrt2-1\\) remains as a quantitative discriminator.",
+  "limitations": "The analysis is Newtonian and reduces each mass to two branches; the interleaved geometry would be dominated by Casimir forces and needs control in a second direction, so it is a demonstration in principle, not a proposed experiment. Relativistic classical-quantum theories are not treated. The authors state that OpenAI's ChatGPT 5.6 to 6.3 were used to develop proofs and check the results.",
+  "summary_basis": "Reviewed the v1 arXiv HTML on 27 December 2026: Sections I–VI and the AI statement. Checked eq. (8) by integrating the two-qubit master equation (3) for a short time from \\(\\ket{++}\\) and computing the negativity rate, in four cases including \\(J=-2S\\) above and below the threshold \\(|S_{AB}|>|S_A|/\\sqrt2\\); checked that \\(J=-2S\\) and positivity of \\(J\\) give the bound \\(2(\\sqrt2-1)|S_{AB}|\\) in (12); and checked that (21)–(22) give the condition (23) and the rate (24). Appendices A–F were not checked.",
+  "verified_on": "2026-12-27",
+  "methods_source_section": "Sections II–V",
+  "methods_basis": "The derivations follow the cited sections unless marked editorial. The maximization over \\(S_A\\) is an editorial rederivation. The transfer suggestions are editorial.",
+  "description": [
+    "Each mass is reduced to a qubit, left or right branch, and gravity enters a two-qubit master equation with an effective coupling matrix \\(S\\) (from the Newtonian interaction) and a noise matrix \\(J\\) (from the decoherence kernel). Classical gravity is characterized by the decoherence–diffusion trade-off, which in this setting becomes \\(J\\pm2S\\succeq0\\); the Diósi–Penrose model is the minimal-noise case \\(J=-2S\\). The negativity rate from \\(\\ket{++}\\) has a closed form, and entanglement is generated exactly when \\(4S_{AB}^2>\\det J\\).",
+    "For identical bodies under Diósi–Penrose, that condition reads \\(|S_{AB}|>|S_A|/\\sqrt2\\): the mutual gravitational energy of the two branch-density differences must beat the self-energy that sets each body's decoherence. For spheres separated by a common plane in every branch, \\(|S_{AB}|\\le|S_A|/2\\), which is why entanglement previously needed smearing. Thin wide plates produce nearly uniform fields, and if the branches interleave, so that the order of the plates is reversed in one branch pair, the separation-dependent terms stop cancelling and \\(|S_{AB}|\\) approaches \\(|S_A|\\).",
+    "In the limit of wide plates the rate reaches \\(2(\\sqrt2-1)|S_{AB}|\\), the upper bound for any classical model, compared with \\(2|S_{AB}|\\) for unitary quantum gravity. Writing the classical dynamics as measurement plus feedback explains why: the nonlocal kernel measures \\(Z_A+Z_B\\) jointly, whose degenerate zero eigenspace contains entangled states, and local feedback preserves some of that entanglement after the field is averaged away.",
+    "The authors prove that on the qubit subspace a classical model fails to entangle exactly when it admits an LOCC implementation, and that the Diósi–Penrose measurement can be implemented locally only with entangled Gaussian probes. Extending the analysis to relativistic classical-quantum theories is left open."
+  ],
+  "methods": [
+    {
+      "technique": "Closed-form negativity rate for a ZZ master equation",
+      "explanation": "To compare classical and quantum gravity one needs the largest rate at which a given pair \\((S,J)\\) can create entanglement. For dynamics generated by \\(Z_iZ_j\\) terms the initial state \\(\\ket{++}\\) is optimal, and the negativity rate after an infinitesimal step has a closed form.",
+      "math": [
+        "The qubitized dynamics is \\[\\frac{d\\rho}{dt}=-i[S_{ij}Z_iZ_j,\\rho]-\\tfrac12J_{ij}[Z_j,[Z_i,\\rho]],\\] summed over \\(i,j\\in\\{A,B\\}\\). From \\(\\ket{++}\\), the partial transpose after time \\(dt\\) has one eigenvalue that turns negative at rate \\[\\dot{\\mathcal N}_{\\max}=\\tfrac12\\Bigl[\\sqrt{(J_A-J_B)^2+4J_{AB}^2+16S_{AB}^2}-J_A-J_B\\Bigr],\\] taken as zero when negative. It is positive exactly when \\(16S_{AB}^2+4J_{AB}^2>4J_AJ_B\\), that is \\(4S_{AB}^2>\\det J\\).",
+        "For identical bodies with \\(J=-2S\\), so \\(J_A=2|S_A|\\) and \\(J_{AB}=2|S_{AB}|\\), the rate is \\(2\\sqrt2|S_{AB}|-2|S_A|\\). Positivity of \\(J\\) requires \\(|S_{AB}|\\le|S_A|\\), so the rate is largest when \\(|S_A|=|S_{AB}|\\), giving \\(2(\\sqrt2-1)|S_{AB}|\\) (editorial rederivation of the bound (12) in this symmetric case). Adding any positive noise to \\(J\\) can only lower the rate, so the minimal-noise model is the best a classical theory can do."
+      ],
+      "transfer": "For any open-system proposal to witness entanglement, reduce the dynamics to commuting Pauli couplings plus dephasing and compute the initial negativity rate from \\(\\ket{++}\\); it gives a sharp threshold on the ratio of coherent coupling to noise."
+    },
+    {
+      "technique": "Measurement-and-feedback unravelling of classical gravity",
+      "explanation": "Showing that a model entangles does not explain how a classical field manages it. Writing the classical-quantum dynamics as continuous measurement of the masses followed by feedback of the recorded field locates the resource in what is measured.",
+      "math": [
+        "In the unravelling, the masses are weakly monitored through a linear combination of \\(Z_A\\) and \\(Z_B\\), giving a record with mean \\(\\dot z=2D_1\\langle Z\\rangle\\) and decoherence set by \\(D_0\\); the field \\(\\phi=H\\dot z\\) is computed from the record and fed back as \\(e^{-i\\phi^TZ}\\). Averaging over records gives the master equation; keeping the record gives conditional states \\(\\rho^c_t\\), whose average negativity rate is at most \\(2|(D_0)_{AB}|\\), with equality when the trade-off is saturated.",
+        "For Diósi–Penrose, \\(D_0=-S\\) and the trade-off is saturated, so the conditional rate is \\(2|S_{AB}|\\), equal to unitary quantum gravity for every geometry. A nonlocal \\(D_0\\) means the monitored operator is \\(Z_A+Z_B\\) rather than \\(Z_A\\) and \\(Z_B\\) separately, and the eigenspace of \\(Z_A+Z_B\\) with eigenvalue 0 is spanned by \\(\\ket{LR}\\) and \\(\\ket{RL}\\), which contains entangled states. Implementing this measurement with local probes \\(U_{dt}=e^{-i\\sqrt{dt}Z^Tp}\\) requires Gaussian probes whose entanglement entropy is nonzero whenever \\((D_0)_{AB}\\ne0\\)."
+      ],
+      "transfer": "To decide whether an apparently classical channel is LOCC, unravel it as measurement and feedback and ask whether the measured operators are local; a joint measurement with a degenerate eigenspace is a hidden entangling resource."
+    }
+  ],
+  "status": "approved",
+  "approved_on": "2026-12-27"
+}

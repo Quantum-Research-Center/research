@@ -6,7 +6,8 @@
 
 Sources: research.json (the research questions by category, and the papers they cite), content/research/ (each
 question's manuscript), students.json (the students and their work), projects.json and each project's own
-project.json (project_sources.py), the figures (project_figures.py, question_figures.py) and places.json (the places of the quantum map each page concerns). Pages are
+project.json (project_sources.py), the figures (project_figures.py, question_figures.py), content/papers/ (the selected
+arXiv papers, scripts/paper_pages.py) and places.json (the places of the quantum map each page concerns). Pages are
 built inside the site's frame (frame.py) and are not committed. qrc.json is this repository's manifest for the site:
 every page served here with its places, and the projects with the places they work on.
 """
@@ -21,9 +22,11 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(ROOT), str(ROOT / 'scripts')]
 import frame  # noqa: E402
+import paper_pages  # noqa: E402
 from asset_versions import version_assets  # noqa: E402
+from paper_lists import long_date, paper_field  # noqa: E402
 from page_template import fill  # noqa: E402
 from project_figures import figure  # noqa: E402
 from project_sources import load_projects  # noqa: E402
@@ -279,6 +282,17 @@ def render(book):
     outputs[source] = frame.page(source, 'Projects', 'Research projects on the assumptions and limits of quantum theory, on quantum systems, and on logic, '
                                  'agents and asteroids.', body + '</div>', '<link rel="stylesheet" href="../research.css">')
 
+    def latest_papers():
+        """The papers of the latest update, each marked with the field of the map it belongs to."""
+        papers = paper_pages.latest(ROOT)
+        if not papers:
+            return ''
+        return ('<section class="research-papers" id="papers"><h2><a href="papers/index.html">Research papers</a></h2>'
+                f'<p class="research-field-summary">New arXiv papers, read in full: the question, the result, and the methods worked out. Selected on {long_date(papers[0]["approved_on"])}:</p><ul>'
+                + ''.join(f'<li><span class="dot" style="background:var({fields[paper_field(ROOT, paper_pages.paper_path(p), p["topic"])]["colour"]})"></span>'
+                          f'<a href="{paper_pages.paper_path(p)}">{esc(p["title"])}</a></li>' for p in papers)
+                + '</ul><p class="all-projects"><a href="papers/index.html">All papers, and the map of the works they rest on</a></p></section>')
+
     # The front page: the opening figure, the projects theme by theme, the questions field by field, and the students' work.
     source = 'index.html'
     body = ('<header class="research-hero"><div><p class="eyebrow">Research</p><h1>Research projects</h1>'
@@ -291,8 +305,8 @@ def render(book):
     pending = [p for p in in_theme(None) if p.get('status')]
     if pending:
         body += '<ul class="pending-projects">' + ''.join(project_card(p) for p in pending) + '</ul>'
-    body += ('<p class="all-projects"><a href="projects/index.html">All projects and repositories</a></p></div>'
-             '<section class="research-questions" id="questions"><h2>Research questions</h2>'
+    body += ('<p class="all-projects"><a href="projects/index.html">All projects and repositories</a></p></div>' + latest_papers()
+             + '<section class="research-questions" id="questions"><h2>Research questions</h2>'
              '<p class="research-field-summary">A theory can be exact in its predictions and still leave us unsure what it says. '
              'These questions begin where calculation is possible and understanding is not yet complete.</p>')
     for category in children[None]:
@@ -304,6 +318,8 @@ def render(book):
         + '</ul><p class="all-projects"><a href="students/index.html">Problems, approaches and results</a></p></section>')
     outputs[source] = frame.page(source, 'Research', 'Research on what quantum theory assumes and forbids, what quantum systems can do, '
                                  'and how far anything can be known from what is derived, done or seen.', body, '<link rel="stylesheet" href="research.css">')
+
+    outputs.update(paper_pages.render(ROOT)[0])
 
     # Old addresses: the plain list, and pages reorganized earlier, forward to where their content is now.
     forwards = {'list.html': 'index.html', **load('redirects.json')}
@@ -340,12 +356,17 @@ def manifest(outputs, entries, projects):
     walk = load('places.json')
     kinds = {i['_path']: 'question' if i.get('manuscript') else 'category' for i in entries}
     titles = {i['_path']: i['title'] for i in entries}
+    papers = {paper_pages.paper_path(p): p for p in paper_pages.load_papers(ROOT)['papers'] if p['status'] == 'approved'}
     pages = []
     for name, text in sorted(outputs.items()):
-        if 'http-equiv="refresh"' in text:
+        if 'http-equiv="refresh"' in text or name == paper_pages.REVIEW:
             continue
         title = titles.get(name) or re.search(r'<title>(.*?)(?: \| [^<]*)?</title>', text).group(1)
         entry = {'href': name, 'title': title, 'kind': 'list' if name == 'index.html' else kinds.get(name, 'page')}
+        if name in papers:
+            p = papers[name]
+            entry.update(kind='paper', title=p['title'], id=p['id'], methods=[m['technique'] for m in p['methods']],
+                         date=p['submitted'], lastmod=p['approved_on'])
         if walk.get(name):
             entry['places'] = walk[name]
         pages.append(entry)
@@ -356,20 +377,23 @@ def manifest(outputs, entries, projects):
             'places': p.get('places', []) if p.get('scope') != 'other' else [], 'site': f"{projects['site']}/{p['repo']}/",
             'repository': f"{projects['org']}/{p['repo']}", 'status': p.get('status', '')} for p in projects['projects']]
     return {'contract': 1, 'component': 'research', 'mount': frame.MOUNT, 'title': 'Research', 'front': 'index.html',
-            'pages': pages, 'projects': out}
+            'pages': pages, 'files': sorted(paper_pages.render(ROOT)[1]), 'projects': out}
 
 
 def part(built):
-    """part.json, contract 1: what the site reads from research in the reader's browser, so that a new question reaches
+    """part.json, contract 1: what the site reads from research in the reader's browser, so that a new question or paper reaches
     the site's landing page, search and bar menu without a build of the site.
 
-        pages: [[title, site path, kind, context, [place ids]]]  every page; the open questions in the order of the index
-        menu:  [[label, site path, note]]                       projects, students and questions, the front page last
+        pages: [[title, site path, kind, context, [place ids]]]  every page; the open questions in the order of the index,
+                                                                then the papers, newest first, each with the day it was selected as context
+        menu:  [[label, site path, note]]                       projects, papers, students and questions, the front page last
     """
     site = lambda href: f'{frame.MOUNT}/{href}'
     kinds = {'question': 'Research question', 'category': 'Research', 'list': 'Research', 'page': 'Research'}
-    pages = [[p['title'], site(p['href']), kinds[p['kind']], '', p.get('places', [])] for p in built['pages']]
-    menu = [['Projects', site('projects/index.html'), ''], ['Students', site('students/index.html'), ''],
+    pages = [[p['title'], site(p['href']), kinds[p['kind']], '', p.get('places', [])] for p in built['pages'] if p['kind'] != 'paper']
+    papers = sorted((p for p in built['pages'] if p['kind'] == 'paper'), key=lambda p: (p['lastmod'], p['href']), reverse=True)
+    pages += [[p['title'], site(p['href']), 'Paper', p['lastmod'], p.get('places', [])] for p in papers]
+    menu = [['Projects', site('projects/index.html'), ''], ['Research papers', site('papers/index.html'), ''], ['Students', site('students/index.html'), ''],
             ['Research questions', site('index.html#questions'), ''], ['All research', site('index.html'), '']]
     return {'contract': 1, 'part': 'research', 'pages': pages, 'menu': menu, **project_figures_part()}
 
@@ -392,8 +416,18 @@ def project_figures_part():
 def sitemap(built):
     """sitemap.xml: the research pages, which the site's sitemap index lists with the other parts'."""
     base = frame.shell()['site']['url'].rstrip('/')
-    urls = ''.join(f'<url><loc>{escape(base)}/{frame.MOUNT}/{escape(p["href"].removesuffix("index.html"))}</loc></url>' for p in built['pages'])
+    urls = ''.join(f'<url><loc>{escape(base)}/{frame.MOUNT}/{escape(p["href"].removesuffix("index.html"))}</loc>'
+                   + (f'<lastmod>{p["lastmod"]}</lastmod>' if p.get('lastmod') else '') + '</url>' for p in built['pages'])
     return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + '</urlset>\n'
+
+
+def remove_withdrawn(outputs):
+    """Remove the page of a paper that is no longer published, which an earlier build wrote."""
+    for page in ROOT.glob('papers/*/index.html'):
+        if page.relative_to(ROOT).as_posix() not in outputs and '<!-- Generated by build.py' in page.read_text()[:200]:
+            page.unlink()
+            if not any(page.parent.iterdir()):
+                page.parent.rmdir()
 
 
 def build():
@@ -403,6 +437,9 @@ def build():
         (ROOT / name).parent.mkdir(parents=True, exist_ok=True)
         (ROOT / name).write_text('<!doctype html><!-- Generated by build.py in the research repository. Edit its sources and rebuild. -->\n'
                                  + text.removeprefix('<!doctype html>').lstrip('\n') if not text.startswith('<!doctype html><!--') else text)
+    for name, text in paper_pages.render(ROOT)[1].items():
+        (ROOT / name).write_text(text)
+    remove_withdrawn(outputs)
     built = manifest(outputs, entries, projects)
     (ROOT / 'qrc.json').write_text(json.dumps(built, indent=1, ensure_ascii=False) + '\n')
     (ROOT / 'part.json').write_text(json.dumps(part(built), ensure_ascii=False, separators=(',', ':')) + '\n')
@@ -414,7 +451,8 @@ def publish(target, outputs):
     target = Path(target)
     if target.exists():
         shutil.rmtree(target)
-    files = [ROOT / name for name in outputs] + [ROOT / 'research.css', ROOT / 'script.js', ROOT / 'qrc.json', ROOT / 'part.json', ROOT / 'sitemap.xml'] + sorted((ROOT / 'assets').glob('*'))
+    files = [ROOT / name for name in (*outputs, *paper_pages.render(ROOT)[1])] + [
+        ROOT / 'research.css', ROOT / 'script.js', ROOT / 'papers.css', ROOT / 'paper-browse.js', ROOT / 'paper-review.js', ROOT / 'research-map.js', ROOT / 'qrc.json', ROOT / 'part.json', ROOT / 'sitemap.xml'] + sorted((ROOT / 'assets').glob('*'))
     for path in files:
         if path.is_file() and path.suffix in SERVED:
             (target / path.relative_to(ROOT)).parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,47 @@
+{
+  "id": "2612.35356",
+  "topic": "computing",
+  "title": "An Exponential Lower Bound for Parity in \\(\\mathsf{QAC}^0\\)",
+  "authors": "Fernando Granha Jeronimo",
+  "submitted": "2026-12-21",
+  "version": "v1",
+  "kind": "Theory (AI-assisted)",
+  "problem": "A \\(\\mathsf{QAC}^0\\) circuit has constant depth and may use Toffoli gates that act on any number of qubits at once. Whether such circuits can compute the parity of \\(n\\) bits was open from 1999 until a proof released by OpenAI this year ruled it out at polynomial size. How many gates parity really needs at a fixed depth remained far from the exponential bound known for classical constant-depth circuits.",
+  "result": "Fernando Granha Jeronimo proves that computing parity with constant advantage on uniformly random inputs at depth \\(d\\) requires \\(\\exp(\\Omega(n^{1/q_{d-1}}))\\) multi-qubit Toffoli gates, where \\(q_1=1\\) and \\(q_{j+1}=2q_j+9\\). The bound holds even if the circuit starts with an arbitrarily large, entangled advice state that does not depend on the input. More generally, the Fourier spectrum of any single-output circuit of this kind is concentrated at degrees polylogarithmic in the number of gates.",
+  "significance": "The result is a quantum counterpart of the Linial–Mansour–Nisan theorem, the standard tool for limits on classical constant-depth circuits. It gives quasi-polynomial-time learning for these circuits and shows that quasi-polynomially many gates cannot compute parity below depth about \\(\\log_2\\log n\\). It also proves a weaker quantum version of the theorem that Gretta and Joshi had conjectured, up to a small shift inside a logarithm.",
+  "limitations": "The exponent \\(1/q_{d-1}\\) shrinks exponentially with depth: at depth 3 it is \\(1/11\\). Known circuits compute parity with \\(\\exp(n^{O(1/d)}\\log n)\\) gates, so an exponent of order \\(1/d\\) may be the truth, and the depth bound is exponentially below the \\(O(\\log n/\\log\\log n)\\) upper bound. The author states that several GPT models helped develop and verify the mathematical arguments. The paper is a preprint.",
+  "summary_basis": "Reviewed the v1 arXiv HTML on 29 December 2026: Sections 1–2 and the statements of Sections 4–8, with the AI statement. Checked that the recursion \\(q_{j+1}=2q_j+9\\) gives \\(q_j=10\\cdot2^{j-1}-9\\), and the single-qubit moment polynomial. The proof of the polynomial growth estimate in Section 5 was not checked line by line.",
+  "verified_on": "2026-12-29",
+  "methods_source_section": "Sections 1.2, 2.1–2.3 and 4",
+  "methods_basis": "The derivations follow the cited sections unless marked editorial. The transfer suggestions are editorial.",
+  "description": [
+    "The parity of \\(n\\) bits is easy for a quantum computer with two-qubit gates and logarithmic depth. The question here is what happens when depth is fixed but a single gate may span all the qubits. Classical circuits of this kind, with AND and OR gates of any width, need exponentially many gates for parity, and that fact underlies much of what is known about them. The quantum version is harder because gates do not simplify when some of their inputs are fixed at random.",
+    "The new bound is quantitative at every depth. A depth-\\(d\\) circuit with \\(G\\) gates agrees with parity on a random input with probability at most \\(\\frac12+\\exp(-c_dn/\\ell(G)^{q_{d-1}})\\), where \\(\\ell(G)=\\log(2+G)\\). At depth at most 2 the advantage is exponentially small in \\(n\\) whatever the number of gates. The bound comes from a more general statement: the Fourier weight of the output at degree \\(k\\) or more falls as \\(\\exp(-c_dk/\\ell(G)^{q_{d-1}})\\).",
+    "The core is a statement about undoing a circuit. Start in a state that passes a simple test on every site, run the circuit, keep only the branch that passes a second set of tests, and run the circuit backwards. The theorem says that the state then fails \\(r\\) or more of the original tests with an amplitude that decays exponentially in \\(r\\), at a rate set by the logarithm of the gate count. Parity would require many failures at once, which is what the theorem excludes.",
+    "Among the consequences, the author settles for which weights these circuits can prepare Dicke states from product inputs, and gives a quasi-polynomial-time learning algorithm. The main open point is the dependence on depth. Each added layer squares the decay length in the present proof, which makes the exponent fall exponentially in \\(d\\), while the best known circuits would allow a fall of only \\(1/d\\)."
+  ],
+  "methods": [
+    {
+      "technique": "Bell-pair tests that turn Fourier weight into a count of failures",
+      "explanation": "Following Grier, Morris and Vasconcelos, each input qubit is paired with a reference qubit in a Bell state. A Pauli error on \\(k\\) inputs makes exactly \\(k\\) of the pairs fail a Bell test, so the Fourier weight of the circuit's output at degree \\(k\\) and above becomes the probability of at least \\(k\\) failures after the circuit is run, tested and undone.",
+      "math": [
+        "Let \\(M\\) count the failed input tests and \\(K=U^\\dagger DU\\) the failed output tests, pulled back through the circuit \\(U\\). Write \\(M_0,K_0\\) for the projections onto zero failures and \\(M_{\\ge r}\\) for at least \\(r\\) failures. The localization theorem states \\[\\|M_{\\ge r}K_0M_0\\|\\le\\exp\\Big(-\\frac{\\kappa_dr}{\\ell(G)^{q_d}}\\Big),\\qquad \\ell(G)=\\log(2+G).\\]",
+        "Take the input test on each pair to be the projection onto the Bell state \\(|\\Phi\\rangle\\), and let the only output test be the measurement of the output qubit. The states \\((P\\otimes I)|\\Phi\\rangle^{\\otimes n}\\), for Pauli strings \\(P\\) of weight \\(k\\), are orthonormal and fail exactly \\(k\\) tests. The overlaps of \\(K_0|\\Phi\\rangle^{\\otimes n}\\) with them are the Pauli coefficients of the measured operator, so the weight at levels \\(\\ge k\\) is at most \\(\\|M_{\\ge k}K_0M_0\\|^2\\).",
+        "Parity is the single coefficient at level \\(k=n\\). Only one gate of the last layer touches the output qubit, so that layer can be removed first, which replaces \\(q_d\\) by \\(q_{d-1}\\). Solving \\(n/\\ell(G)^{q_{d-1}}=O(1)\\) for \\(G\\) gives \\(G\\ge\\exp(\\Omega(n^{1/q_{d-1}}))\\)."
+      ],
+      "transfer": "To bound the high-degree part of any quantum process, entangle its inputs with references and count failed Bell tests. Degree becomes an observable, and tail bounds for that observable become spectral concentration."
+    },
+    {
+      "technique": "Two-sided moments of a circuit and its inverse",
+      "explanation": "A single polynomial in two variables records failures of the input tests and of the output tests together. Removing the last layer controls some of its coefficients and removing the first layer controls others. Those near the diagonal are controlled by neither, and the proof recovers them from a growth estimate for a transformed polynomial.",
+      "math": [
+        "For a unit vector \\(v\\) with \\(Mv=0\\), set \\[T(x,y)=\\langle v,K_0\\,x^My^K\\,v\\rangle .\\] At \\(y=0\\) this is the generating function of the failure counts \\(\\|M_{=i}K_0v\\|^2\\), so a bound on \\(T(1+u,0)\\) with \\(u>0\\) bounds the tail at \\(r\\) by a multiple of \\((1+u)^{-r}\\).",
+        "Let \\(c_{ab}\\) be the Taylor coefficients of \\(T(1-u,1-w)\\). A product of \\(b\\) output tests meets at most \\(b\\) gates of the last layer; expanding those and using the bound for depth \\(d-1\\) gives \\(|c_{ab}|\\le E(CH)^a\\) when \\(a>hb\\), with \\(h=\\lceil\\log(10N)\\rceil\\) for \\(N\\) sites and decay length \\(H\\). Reversing the circuit gives \\(|c_{ab}|\\le E(CH)^b\\) when \\(b>ha\\). The cone around \\(a=b\\) is not covered. Editorial check on one qubit with \\(v=|0\\rangle\\), \\(M=|1\\rangle\\langle1|\\) and \\(K=|-\\rangle\\langle-|\\): \\(T=\\frac14(1+x+y-xy)\\), so \\(T(1-u,1-w)=\\frac12-\\frac14uw\\), which lies entirely on the diagonal.",
+        "Dividing by factorials gives \\(P(s,t)=\\sum_{a,b}\\frac{c_{ab}}{a!\\,b!}s^{2a}t^{2b}\\), which turns monomials into Laguerre polynomials and is therefore bounded by a Gaussian for real \\(s,t\\). Combining that growth with the two wedge bounds, a maximum-principle argument controls \\(P\\) for complex \\(s\\). Transforming back works for \\(u\\) of order \\(H^{-2}\\) up to logarithms, so one layer changes the decay length by \\(H\\mapsto O(H^2\\log^9N)\\), the source of \\(q_{j+1}=2q_j+9\\)."
+      ],
+      "transfer": "When a process and its inverse are both simple, put both in one generating function. Bounds from each end cover different coefficients, and boundedness of the whole function can supply what neither end reaches."
+    }
+  ],
+  "status": "approved",
+  "approved_on": "2026-12-29"
+}

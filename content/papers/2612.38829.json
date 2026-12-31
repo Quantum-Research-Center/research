@@ -1,0 +1,47 @@
+{
+  "id": "2612.38829",
+  "topic": "foundations",
+  "title": "Undecidability of consistency of generalised probabilistic theories with a finite number of systems",
+  "authors": "Serge Massar",
+  "submitted": "2026-12-23",
+  "version": "v1",
+  "kind": "Theory (AI-assisted)",
+  "problem": "Generalised probabilistic theories (GPTs) are a common language for classical physics, quantum theory and imagined alternatives. One specifies some states and measurements and asks whether they fit into a consistent theory, in which no experiment ever has a negative probability. Whether this can always be decided was known to fail for infinite chains of systems, but not for a few.",
+  "result": "Serge Massar proves that no algorithm can decide it even for a handful of operations. With three systems of local dimension 10, and a finite list of states and measurements given by rational numbers on one or two systems, it is undecidable whether any consistent theory contains them all. The same holds when unlimited copies are available of two types of system, with one local and five bipartite preparations and two binary measurements.",
+  "significance": "Checking a proposed alternative to quantum theory for hidden contradictions cannot be reduced to a general procedure, even when each part is consistent on its own. The obstacle is time and not size: a few systems, reused through repeated measurement and preparation, can carry out a computation of unbounded length, and a contradiction may appear only after arbitrarily many steps.",
+  "limitations": "The hard instances are specially constructed and artificial. The result says nothing against testing particular theories, and an inconsistent instance from the proof always has a finite witness that a search would eventually find. Local dimension 10 comes from the matrices used in the reduction and is not claimed to be minimal. The author states that the proofs were first generated with GPT models and then extensively edited and restructured. The paper is a preprint.",
+  "summary_basis": "Reviewed the v1 arXiv HTML on 29 December 2026: the main text through Section VII and the acknowledgements. Checked numerically, on random doubly stochastic matrices, the weight formula for the branch with equality outcomes and the nonnegativity of weights after an inequality outcome when the cutpoint condition holds. The undecidability of the cutpoint problem was taken from the cited work.",
+  "verified_on": "2026-12-29",
+  "methods_source_section": "Sections V.1–V.3 and VI–VII",
+  "methods_basis": "The derivations follow the cited sections unless marked editorial. The transfer suggestions are editorial.",
+  "description": [
+    "A GPT assigns to each system a set of states and a set of effects, the possible measurement outcomes, so that pairing any effect with any state gives a probability. For several systems there must also be joint states and effects that remain consistent when parts are measured or prepared separately. Foundational work often starts from a partial list and asks whether it can be completed.",
+    "The new result says that this question is undecidable even in small cases. It is not enough that the single-system data and the two-system data are each consistent, which is guaranteed for the instances in the proof. The contradiction arises from combining them in long sequences of preparations and measurements.",
+    "The proof encodes a known undecidable problem about products of matrices. A probability vector stored in one system is moved to a fresh system by a joint measurement on it and half of a correlated pair, as in teleportation, and one measurement outcome applies a chosen matrix. Repeating this applies any product of the matrices. A final measurement has an outcome whose weight is negative exactly when the product exceeds a threshold.",
+    "The remaining work is to show that nothing else goes wrong. If the threshold is never exceeded, the author constructs a full theory containing the given data; if it is exceeded for some product, no theory can. The paper extends the author's earlier result for infinite one-dimensional chains to a finite number of systems. How small the dimension and the number of operations can be made was not the aim, and is not settled."
+  ],
+  "methods": [
+    {
+      "technique": "Matrix products from repeated postselected teleportation",
+      "explanation": "A bipartite state encodes a matrix, and an equality test between two systems transfers a stored vector through it. The vector returns on a new system, multiplied by the matrix, with the old systems free for reuse. This lets a fixed number of systems compute words of any length.",
+      "math": [
+        "For a doubly stochastic \\(N\\times N\\) matrix \\(T\\), define the bipartite state and the two measurement outcomes \\[\\omega_T=\\frac1N\\sum_{a,b}T_{ab}\\,b_a\\otimes b_b,\\qquad e_0=\\sum_ab_a\\otimes b_a,\\quad e_1=u\\otimes u-e_0.\\] Outcome \\(e_0\\) means that two labels agree. All entries are nonnegative, so these data alone fit in classical probability theory.",
+        "Hold a probability vector \\(x\\) on one system and test it for equality against the second half of \\(\\omega_T\\). The first half is left in \\[\\frac1N\\sum_aT_{ab}x_b\\,b_a=\\frac1NTx .\\] Repeating with matrices \\(K_i\\) along a word \\(w\\) leaves \\(N^{-|w|}K_w\\hat q\\) from the starting vector \\(\\hat q\\), when every outcome is equality.",
+        "The cutpoint problem asks whether \\(F^{T}M_wq\\le\\frac19\\) for every word \\(w\\) in five rational doubly stochastic \\(9\\times9\\) matrices, and is undecidable. Adding one idle coordinate gives \\(K_i=M_i\\oplus1\\) and \\(N=10\\). With three reusable slots a second teleportation returns the vector to its starting system, so the factor per letter is \\(N^{-2}\\)."
+      ],
+      "transfer": "Postselected teleportation turns a finite list of bipartite resources into a machine that multiplies matrices for as long as desired. Any property of all its outcomes then inherits the difficulty of questions about matrix products."
+    },
+    {
+      "technique": "An outcome that is negative only past a threshold",
+      "explanation": "The local measurement contains an effect that would give negative weight to some probability vectors. The construction arranges that every vector reached after an unwanted outcome is spread out enough to be safe, so only an uninterrupted word above the threshold can produce a contradiction.",
+      "math": [
+        "Let \\(\\lambda=\\frac19=\\frac1{N-1}\\) and define the effect \\(e_F=\\lambda u-\\hat F\\), whose weight on a probability vector \\(x\\) is \\(\\lambda-x_F\\). After a word \\(w\\) of equality outcomes its weight is \\[N^{-|w|}\\big(\\lambda-F^{T}M_wq\\big),\\] which is negative exactly when the cutpoint condition fails for \\(w\\). In that case no consistent theory can contain the data.",
+        "An inequality outcome replaces \\(x\\) by \\(Rx=(u-x)/(N-1)\\), whose entries are at most \\(1/(N-1)=\\lambda\\). Doubly stochastic matrices average the entries and cannot raise the maximum, so every later vector keeps all its entries at or below \\(\\lambda\\) and \\(e_F\\) stays nonnegative.",
+        "So if the cutpoint condition holds for all words, every experiment has nonnegative weight. The author then takes the closed cones generated by all states and effects that finite experiments can produce, and verifies that they form a theory. Editorial note on why \\(N=d+1\\): the extra coordinate gives \\(1/N<\\lambda\\), so the uniform state lies strictly inside the safe region and slightly perturbed local states can be added."
+      ],
+      "transfer": "To make a consistency question undecidable, hide one possible violation behind a computation and make every departure from it relax the state into a region where all tests are safe. The slack then allows an explicit completion."
+    }
+  ],
+  "status": "approved",
+  "approved_on": "2026-12-29"
+}

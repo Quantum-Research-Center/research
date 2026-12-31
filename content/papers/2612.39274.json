@@ -1,0 +1,47 @@
+{
+  "id": "2612.39274",
+  "topic": "information",
+  "title": "Separating Squashed Entanglement from Conditional Entanglement of Mutual Information",
+  "authors": "Xingze Qiu, Yunguang Han, Jinfu Gu",
+  "submitted": "2026-12-23",
+  "version": "v1",
+  "kind": "Theory",
+  "problem": "Squashed entanglement and conditional entanglement of mutual information (CEMI) both measure entanglement by how much correlation survives when an outside memory is taken into account. The first uses one joint memory, the second gives each party its own. CEMI is never smaller, but whether the two were in fact always equal was open.",
+  "result": "Xingze Qiu, Yunguang Han and Jinfu Gu prove that the two measures differ, and say when. They agree on a state exactly when squashed entanglement can be reached with a purely classical memory. For two qubits this happens only for pure or separable states, so every mixed entangled two-qubit state separates them. On antisymmetric states of local dimension \\(d\\) the ratio of the two grows at least as fast as \\(d/\\log d\\).",
+  "significance": "Squashed entanglement limits how much entanglement can be distilled from a state, and CEMI limits how little is needed to make it, even when a catalyst may be borrowed. The gap therefore shows that every mixed entangled two-qubit state costs strictly more to prepare than it returns, with or without correlated catalysts. Purity and separability decide the question, and both can be tested on a few copies.",
+  "limitations": "The proof that the gap is positive gives very small explicit values for concrete noisy pairs: the paper certifies more than \\(1/50{,}000\\) of a bit for certain dephased Bell pairs. The modulus in the main criterion has an unspecified dependence on dimension. Outside two qubits the separation is proved when the state's support misses at most one dimension and for further special families, not for every mixed entangled state.",
+  "summary_basis": "Reviewed the v1 arXiv HTML on 29 December 2026: the main text and Appendices A–C. Checked the identity relating the two costs and evaluated the antisymmetric bound numerically: with the paper's upper bound \\(U_d\\), the gap first exceeds \\(U_d\\) at even dimension \\(d=34\\) and exceeds 0.0826 bits at \\(d=64\\) with \\(\\ell=9\\). The Supplemental Material was not checked line by line.",
+  "verified_on": "2026-12-29",
+  "methods_source_section": "Theorems 1–3, Lemma 1 and Appendices A–C",
+  "methods_basis": "The derivations follow the cited sections unless marked editorial. The transfer suggestions are editorial.",
+  "description": [
+    "To tell entanglement from classical correlation, one can ask how much correlation between \\(A\\) and \\(B\\) remains once a third system \\(E\\) is known. Squashed entanglement \\(E_{\\mathrm{sq}}\\) is half the conditional mutual information \\(I(A:B|E)\\), minimised over every possible \\(E\\). CEMI, written \\(E_I\\), instead gives a memory \\(X\\) to \\(A\\) and \\(Y\\) to \\(B\\) and measures how much the correlation of \\(AX\\) with \\(BY\\) exceeds that of \\(X\\) with \\(Y\\).",
+    "The two costs differ by terms that vanish when \\(X\\) and \\(Y\\) are copies of the same classical label. The main theorem is a converse. If a sequence of memories brings the two measures together, then a measurement of \\(X\\) alone extracts a classical record that does almost as well. So the measures agree only when a classical memory is already optimal, and any quantum advantage in squashing forces a gap.",
+    "That turns the question into finding a quantum memory that beats every classical one. The authors do this with a memory qubit that is only weakly excited, and show that it helps for every mixed entangled state of two qubits, and for every entangled state in any dimension whose support is full or misses a single direction. Since full-rank states are typical, the separation is generic.",
+    "The gap can also be large. For antisymmetric states, which are hard to share among many parties, squashed entanglement falls as \\(1/d\\) while CEMI falls no faster than \\(1/\\log d\\). Taking tensor powers gives states whose distillable entanglement tends to zero while their preparation cost grows without bound. The exact gap for general states, and explicit lower bounds that stay useful for weak noise, remain to be found."
+  ],
+  "methods": [
+    {
+      "technique": "Extracting a classical record from separate memories",
+      "explanation": "The difference between the two costs is a sum of two conditional mutual informations. When it is small, one memory already contains nearly everything the other knows. A measurement of that memory then gives a classical variable that serves both parties.",
+      "math": [
+        "For a state on \\(ABXY\\), let \\(s=\\frac12I(A:B|XY)\\) and \\(c=\\frac12[I(AX:BY)-I(X:Y)]\\). Written in conditional entropies, both contain \\(-S(AB|XY)\\), which cancels: \\[2(c-s)=I(A:Y|X)+I(B:X|Y)=\\delta_X+\\delta_Y .\\] Both terms are nonnegative by strong subadditivity, and both vanish when \\(X\\) and \\(Y\\) hold the same classical label.",
+        "If \\(\\delta_X\\) is small, a recovery channel rebuilds \\(Y\\) from \\(X\\) with root fidelity at least \\(2^{-\\delta_X/2}\\). Measuring \\(XY\\) then tells little more about \\(A\\) than measuring \\(X\\) alone. Applying the best measurement \\(X\\to Z\\) leaves \\(I(A:Y|Z)\\le\\eta_d(\\delta_X)=O_d(\\delta_X^{1/4}\\log(1/\\delta_X))\\), with no dependence on the size of the memories.",
+        "The chain rule and data processing now give \\[2E^{\\mathrm{cl}}_{\\mathrm{sq}}\\le I(A:B|Z)\\le I(A:Y|Z)+I(A:B|YZ)\\le\\eta_d(\\delta_X)+2c-\\delta_X,\\] where \\(E^{\\mathrm{cl}}_{\\mathrm{sq}}\\) is squashed entanglement with classical memory. As \\(c\\to E_I\\), a vanishing gap \\(E_I-E_{\\mathrm{sq}}\\) forces \\(\\delta_X\\to0\\) and hence \\(E^{\\mathrm{cl}}_{\\mathrm{sq}}=E_{\\mathrm{sq}}\\)."
+      ],
+      "transfer": "To show that two optimised quantities differ, write their difference as conditional mutual informations. If it vanishes, approximate recovery produces a simpler structure, here a classical label, that can be excluded separately."
+    },
+    {
+      "technique": "Simultaneous recovery on a binary tree",
+      "explanation": "For antisymmetric states the bound comes from sharing. If separate memories were nearly optimal, either one alone could rebuild both. Applying this repeatedly to disjoint memories makes many partners for the same system \\(A\\) at once, which antisymmetric correlations do not allow.",
+      "math": [
+        "On an antisymmetric state, exchanging \\(A\\) and \\(B\\) changes nothing, so both excess terms refer to \\(A\\). Recovery channels on \\(X\\) and on \\(Y\\) act on different systems and can be applied together, each producing a new copy of the pair \\(XY\\). After \\(\\ell\\) rounds there are \\(2^\\ell\\) copies, and each yields a partner \\(B_j\\) for the same \\(A\\).",
+        "The resulting state \\(\\zeta_{AB}\\) is shared symmetrically among \\(2^\\ell\\) partners and satisfies \\[-\\log F(\\omega_{AB},\\zeta_{AB})^2\\le\\frac\\ell2\\big[I(A:Y|X)+I(A:X|Y)\\big]+I(A:B|XY).\\] In terms of the two costs the right side is \\(\\ell c-(\\ell-2)s\\).",
+        "A state shared among \\(k\\ge d-1\\) partners has weight at most \\(\\frac12[1+(d-1)/k]\\) on the antisymmetric subspace, whereas the original has weight one. With \\(k=2^\\ell\\) and \\(Q_{d,\\ell}=\\log[2/(1+(d-1)2^{-\\ell})]\\), this gives \\(\\ell c\\ge Q_{d,\\ell}+(\\ell-2)s\\). Since \\(s\\ge E_{\\mathrm{sq}}\\), subtracting \\(\\ell E_{\\mathrm{sq}}\\) and using \\(E_{\\mathrm{sq}}\\le U_d=O(1/d)\\) gives \\[E_I-E_{\\mathrm{sq}}\\ge\\frac{Q_{d,\\ell}-2U_d}{\\ell}.\\] Choosing \\(\\ell\\approx\\log(d\\log d)\\) makes the right side about \\(1/\\log d\\)."
+      ],
+      "transfer": "When a small information quantity permits recovery from either of two disjoint systems, recover from both at once and iterate. The number of copies grows exponentially with the rounds while the error grows linearly, which suits any property that limits sharing."
+    }
+  ],
+  "status": "approved",
+  "approved_on": "2026-12-29"
+}

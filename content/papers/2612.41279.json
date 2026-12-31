@@ -1,0 +1,45 @@
+{
+  "id": "2612.41279",
+  "topic": "foundations",
+  "title": "Quantum theory from correlations",
+  "authors": "Alexander Streltsov",
+  "submitted": "2026-12-24",
+  "version": "v1",
+  "kind": "Theory: reconstruction of quantum theory",
+  "problem": "Bell tests rule out local hidden variables from statistics alone, and self-testing certifies quantum devices without trusting them, but it assumes that the devices obey quantum theory. Reconstructions derive the formalism from structural axioms such as purification or local tomography. Whether the correlations of an experiment can certify the theory itself, its states, measurements and transformations, rather than a device inside a theory assumed to be quantum, was an open question.",
+  "result": "Alexander Streltsov proves that a general probabilistic theory that obeys information causality and reproduces exactly the quantum table of one network, seven laboratories and eight independent sources arranged in two rings sharing a hub, contains a full quantum subtheory: blocks of its systems whose states, measurements and transformations, for any number of blocks, are exactly those of qubits. The subtheory is built from the tested devices.",
+  "significance": "It shows that correlations can identify quantum theory, not only quantum devices, in one finite experiment of sixteen qubits, under a single information-theoretic principle and no structural axioms. Information causality is used in a new role: it turns the statistics of a measurement into a statement about the states it leaves behind. Real-number quantum theory with independent sources cannot pass the test.",
+  "limitations": "The table must be reproduced exactly; a noise-tolerant version, needed for any experiment, does not exist yet, and the experiment must guarantee independent sources and separated laboratories. The theorem certifies a code inside the tested systems, not the full state space of a block or the block size. Whether information causality can be dropped is open. The author used GPT-6 Astra, GPT-6.2 Astra, GPT-6.3 Astra, Claude Opus 5.5, Claude Opus 5.6 and Claude Fable 5.2 to assist in developing and checking the proofs and in finding literature.",
+  "summary_basis": "Reviewed the v1 arXiv HTML on 27 December 2026: the main text, the discussion, the AI statement and Methods M1 (framework). Checked that if each teleportation round leaves a uniformly random two-qubit Pauli and rounds are repeated until the product is the identity, the failure probability after \\(t\\) rounds is \\((15/16)^{t-1}\\), as stated. The Supplementary proofs (Lemmas 1–8) were not checked.",
+  "verified_on": "2026-12-27",
+  "methods_source_section": "Main text: A network test for a quantum subtheory; From correlations to the quantum formalism; Methods M1–M4",
+  "methods_basis": "The derivations follow the cited sections unless marked editorial. The repeat-until-success count is an editorial rederivation. The transfer suggestions are editorial.",
+  "description": [
+    "The framework is operational: a theory has an elementary system, states, effects and channels that compose in parallel and sequence, finitely many state parameters, and closure of deterministic channels under limits. Nothing quantum is assumed, and classical theory, real and complex quantum theory all fit. On top, the theory must obey information causality: if Alice holds independent bits and sends Bob \\(m\\) bits, the information Bob's guesses carry about the bit he is asked for, summed over all requests, is at most \\(m\\), whatever shared states the theory provides.",
+    "The network has seven laboratories on two rings that share a hub, with each source feeding two laboratories. In the quantum reference strategy every source emits a maximally entangled qubit pair, ring laboratories make Pauli or Bell measurements, and the hub measures in a Bell basis rotated by one of five gates: identity, Hadamard, \\(\\pi/8\\), controlled-\\(Z\\) and swap. The theorem asks only that some devices of the theory, of whatever internal kind, reproduce the resulting table of outcome probabilities.",
+    "The proof proceeds in steps. Pauli tests on one wire steer its partner into six states whose combinations define an encoder from \\(2\\times2\\) Hermitian matrices into the partner's state space. Information causality then shows that a Bell measurement leaves its partners in an encoded Bell state, three swaps around a ring create an encoded link between two hub wires, and the hub measurement teleports an encoded input while applying its gate up to a recorded Pauli. Repetition removes the Pauli; the limit of repetitions is a channel of the theory, and its identity version is the selector that projects a block onto the code. Hadamard, \\(\\pi/8\\) and controlled-\\(Z\\) generate all unitaries in the limit, and any extra state or measurement on the code would produce a negative probability.",
+    "The conclusion is that such a theory reproduces every correlation of finite-dimensional quantum theory and contains quantum systems of every dimension. The paper leaves open the smallest certifying experiment, robustness to noise, and whether the network table forces a quantum subtheory without information causality."
+  ],
+  "methods": [
+    {
+      "technique": "Information causality as a tool for identifying post-measurement states",
+      "explanation": "A table gives probabilities only for the measurements in the network, but identifying a state requires predicting every measurement of the theory. The author attaches an arbitrary measurement to the partners of a Bell measurement and uses a two-bit information-causality protocol to force its statistics to match those of the quantum Bell state.",
+      "math": [
+        "For each Pauli matrix \\(\\sigma\\), a ring laboratory can obtain a sign in two ways: as the product of its two Pauli-\\(\\sigma\\) test outcomes, or from its Bell outcome. The table shows that each sign agrees with certainty with the product of the partners' \\(\\sigma\\)-test outcomes. Let the laboratory hold two random bits and encode one in each way. One transmitted bit lets the partners recover the first bit with certainty, so information causality, which caps the total at one bit, forces their guess of the second bit, made with the added measurement and the message, to carry no information about it.",
+        "That holds only if the two ways of producing the sign have the same correlations with the added measurement. Since the added measurement is arbitrary, the Bell measurement acts on the partners, for everything they can observe, as the combination of Pauli tests that represents it in quantum theory. The partners are therefore left in the encoded Bell state \\((\\eta\\otimes\\eta)(\\beta_j)\\) for outcome \\(j\\), which is entanglement swapping derived without assuming quantum mechanics."
+      ],
+      "transfer": "When a principle bounds correlations, look for a protocol in which perfect correlations already saturate the bound; then any further correlation is forbidden, which pins down statistics of measurements that were never in the table."
+    },
+    {
+      "technique": "Repeat-until-success teleportation as a limit channel",
+      "explanation": "A teleported gate arrives with a random Pauli error, and the theory need not allow conditioning on it in any quantum way. Teleporting again without a gate until the recorded Paulis cancel gives a sequence of channels whose limit, by the closure assumption, is a channel of the theory.",
+      "math": [
+        "In each round the hub records a two-qubit Pauli \\(\\tau_j=\\sigma_{j_1}\\otimes\\sigma_{j_2}\\), and the output is \\(\\tau_jU\\rho U^\\dagger\\tau_j\\) on encoded states. Later rounds without a gate multiply the accumulated Pauli by a fresh uniformly random one; the accumulated Pauli is then uniform over the 16 possibilities and independent of earlier rounds, so each round ends with the identity with probability \\(1/16\\). (Editorial rederivation.) The procedure fails after \\(t\\) rounds with probability \\[\\Pr[\\text{fail after }t]=\\Bigl(\\tfrac{15}{16}\\Bigr)^{t-1},\\] matching the paper.",
+        "The channels \\(\\Lambda_t\\) that stop at success converge, so their limit is a deterministic channel of the theory by the closure assumption of the framework. With the identity setting and an ancilla link from the second ring, the limit is the selector \\(\\mathcal S\\): it fixes every encoded state and maps every other state of the block into the code. With the Hadamard, \\(\\pi/8\\) and controlled-\\(Z\\) settings, the limits are exact encoded gates, and again closure under limits turns their dense set of products into all unitaries."
+      ],
+      "transfer": "In operational frameworks, a closure-under-limits axiom converts any repeat-until-success protocol with geometrically small failure into an exact operation of the theory."
+    }
+  ],
+  "status": "approved",
+  "approved_on": "2026-12-27"
+}

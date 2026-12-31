@@ -72,3 +72,11 @@ article>.project-figure{max-width:30rem;margin:24px auto 32px}
   .research-dossiers{grid-template-columns:1fr}
 }
 @media (min-width:761px) and (max-width:1020px){.project-row,.question-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* The papers of the latest update, on the front page. */
+.research-papers{margin-top:44px}
+.research-papers h2 a{color:inherit;text-decoration:none}
+.research-papers h2 a:hover{text-decoration:underline}
+.research-papers ul{list-style:none;margin:14px 0 0;padding:0;columns:2;column-gap:40px}
+.research-papers li{display:flex;align-items:baseline;gap:9px;margin:0 0 10px;break-inside:avoid;line-height:1.4}
+.research-papers .dot{flex:none;width:9px;height:9px;border-radius:50%}
+@media(max-width:700px){.research-papers ul{columns:1}}
