@@ -1,0 +1,17 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../superconducting"
+		},
+		{
+			"path": "../teleportation"
+		}
+	],
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": "teleportation",
+		"liveServer.settings.port": 5501
+	}
+}

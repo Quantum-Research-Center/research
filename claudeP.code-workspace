@@ -1,0 +1,20 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../entanglement"
+		},
+		{
+			"path": "../unitary"
+		},
+		{
+			"path": "../measurement"
+		}
+	],
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": "measurement",
+		"liveServer.settings.port": 5506
+	}
+}
