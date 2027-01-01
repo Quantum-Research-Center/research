@@ -69,6 +69,15 @@ def measurement():
             + text(100, 96, 'sharpness', 'small', 'end') + text(100, 111, 'of the other', 'small', 'end'))
 
 
+def unitary():
+    # The unitary group as a curved patch: a circuit is a path of allowed steps from the identity to U, the geodesic the shortest curve.
+    return ('<path d="M24,150 Q100,20 336,34 Q352,110 300,176 Q160,128 24,150 Z" class="body"/>'
+            + '<path d="M62,136 Q160,46 296,72" class="hot"/><polyline points="62,136 62,136 104,140 126,104 176,122 200,84 254,108 296,72" class="ln"/>'
+            + ''.join(dot(x, y, r=3) for x, y in ((104, 140), (126, 104), (176, 122), (200, 84), (254, 108)))
+            + dot(62, 136) + dot(296, 72, 'hotpt') + tex(58, 122, 'I', 'I') + tex(314, 72, 'U', 'U', 'hot-label')
+            + text(232, 52, 'shortest path', 'small hot-label') + text(222, 140, 'gates, one after another', 'small'))
+
+
 def entanglement():
     # States by how they answer the partial-transpose test, drawn as nested regions; the labels sit in the regions.
     return ('<ellipse cx="180" cy="100" rx="172" ry="94" class="ln"/><ellipse cx="180" cy="116" rx="124" ry="66" class="hot"/>'
@@ -135,6 +144,8 @@ FIGURES = {
                       'Von Neumann’s chain. The cut between what is measured and what observes can be placed at any link.', consciousness),
     'measurement': ('A square of the sharpness of two spin components. A quarter disc inside it holds the pairs that one measurement can give; the corner where both are exact lies outside.',
                     'Two spin components at right angles can be measured together if both are blurred enough: inside the curve one measurement gives both.', measurement),
+    'unitary': ('A curved surface standing for all unitary operations. A smooth curve and a path of short straight steps both lead from the identity to a point U.',
+                'Each unitary operation is a point, and a circuit is a path of allowed steps from the identity to it. How far the shortest path determines the number of gates is one of the questions.', unitary),
     'entanglement': ('Nested regions of quantum states: separable states inside the states with a positive partial transpose, inside all states.',
                      'States with a positive partial transpose (PPT) are separable or bound entangled: no pure entanglement can be distilled from them. Whether bound entanglement also exists outside PPT is open.', entanglement),
     'quantumexperiments': ('A square graph of four photon paths and four pair sources equals the sum of its two perfect matchings, the terms 0000 and 1111.',

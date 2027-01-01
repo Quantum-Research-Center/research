@@ -14,7 +14,7 @@
     },
     {
       "id": "beyond",
-      "title": "Beyond quantum theory",
+      "title": "Other subjects",
       "summary": "The distance between what is and what can be known is not peculiar to quantum physics. A proof, an agent and an asteroid are each known only through what can be derived, done or seen."
     }
   ],
@@ -86,6 +86,22 @@
         "povms",
         "uncertainty-relations",
         "objective-collapse"
+      ]
+    },
+    {
+      "title": "Unitary operations",
+      "repo": "unitary",
+      "theme": "theory",
+      "objective": "To understand how unitary operations are built from simple ones: how they decompose, which sets of gates are universal, and what the geometry of the unitary group says about the cost of a quantum computation.",
+      "description": "A map of unitary decompositions, universal gate sets, circuit synthesis and the geometry of quantum circuits, each result linked to its sources and marked as settled, partly settled or open.",
+      "question": "How is a unitary operation built from simple ones, and what does it cost?",
+      "website": true,
+      "places": [
+        "universal-gate-sets",
+        "gate-decomposition",
+        "circuit-synthesis",
+        "controllability-lie-rank",
+        "unitary-designs"
       ]
     },
     {
@@ -180,11 +196,6 @@
     {
       "title": "Kets",
       "repo": "kets",
-      "status": "In preparation"
-    },
-    {
-      "title": "Unitary",
-      "repo": "unitary",
       "status": "In preparation"
     },
     {
