@@ -41,6 +41,11 @@ STAGES = {'planned': 'Planned', 'question': 'Question', 'framework': 'Framework'
 RESULTS = {'proved': 'Proved', 'computed': 'Computed', 'known': 'Known before', 'refuted': 'Refuted', 'conjectured': 'Conjectured'}
 LEAN_LIMIT = 300  # seconds for the Lean proof
 AXIOMS = {'propext', 'Classical.choice', 'Quot.sound'}  # Lean's own; anything else, such as sorryAx, is a gap
+# The site's own MathJax. Whole addresses, so that a study page also works before its project has a site.
+MATHJAX = ('<script defer src="https://quantumresearch.center/assets/mathjax-config.js"></script>'
+           '<script defer src="https://quantumresearch.center/assets/vendor/mathjax/tex-svg.js"></script>')
+TEX = re.compile(r'\\\(.*?\\\)|\\\[.*?\\\]', re.S)
+SYMBOL = re.compile('[√∑∏∫⊗⊕≤≥≠≈∈∉⊂⊆∀∃∞∂∇†ℂℝℤℕℋα-ωΓΔΘΛΞΠΣΦΨΩ₀-₉⁰¹²³⁴-⁹ⁿ⁻⟨⟩‖]')
 CHECK_LIMIT = 180  # seconds for one check script; the procedure asks for about a minute
 NAME = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
 
@@ -332,6 +337,24 @@ def prose(text):
     return '<section>' + ''.join(out) + '</section>' if out else ''
 
 
+def bare_maths(data, place):
+    """(file, the words around it) for the first symbol in each text that MathJax would not set."""
+    texts = [('study.json', s) for s in strings({k: v for k, v in data.items() if k != 'log'})] + [(f'{n}', (place / n).read_text()) for n in ('framework.md', 'review.md') if (place / n).is_file()]
+    for name, text in texts:
+        rest = TEX.sub(lambda m: ' ' * len(m.group()), re.sub(r'`[^`]*`', lambda m: ' ' * len(m.group()), text))
+        found = SYMBOL.search(rest)
+        if found:
+            yield name, ' '.join(text[max(0, found.start() - 25):found.end() + 25].split())
+
+
+def strings(value):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, (list, dict)):
+        for v in (value.values() if isinstance(value, dict) else value):
+            yield from strings(v)
+
+
 def write_page(study, path):
     """branches/<branch>/index.html, which the project's own list of branches names by its title."""
     place = path / folder(study)
@@ -346,11 +369,9 @@ def write_page(study, path):
     proofs = ([f'<li>{e(says)} (<code>{e(name)}</code>)</li>' for name, says in lean['theorems'].items()] + ([f'<li>Not covered: {e(lean["open"])}</li>'] if lean.get('open') else [])
               if isinstance(lean, dict) else [f'<li>{e(lean)}</li>'] if lean else [])
     notes = ''.join(prose((place / name).read_text()) for name in ('direction.md', 'framework.md', 'review.md') if (place / name).is_file())
-    math = ('<script>window.MathJax={tex:{inlineMath:[["\\\\(","\\\\)"]],displayMath:[["\\\\[","\\\\]"]]}};</script>'
-            '<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>')
     (place / 'index.html').write_text(
         '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-        f'<title>{e(d["title"])} · Study</title>{style}{math}</head>\n<body>'
+        f'<title>{e(d["title"])} · Study</title>{style}{MATHJAX}</head>\n<body>'
         '<nav class="crumbs wrap"><a href="../index.html">← Active branches</a></nav>\n'
         f'<header class="mast wrap"><div class="eyebrow">{e(d["domain"])}</div><h1>{e(d["title"])}</h1><p class="claim">{e(d["question"])}</p><p class="hint">{STAGES[d["stage"]]} · {e(d["updated"])}</p></header>\n'
         f'<main class="wrap page"><section><p>{e(d["why"])}</p>' + (f'<p>{e(d["summary"])}</p>' if d.get('summary') else '') + '</section>\n'
@@ -468,6 +489,8 @@ def gate(study, path):
     framework = (place / 'framework.md').read_text() if (place / 'framework.md').is_file() else ''
     if 'To be filled' in framework or '## What is known' not in framework:
         out.append('framework.md does not say what is known')
+    for name, text in bare_maths(data, place):
+        out.append(f'{name} has maths that is not TeX between \\( and \\): "{text}"')
     review = (place / 'review.md').read_text() if (place / 'review.md').is_file() else ''
     if not re.search(r'^Verdict: accept\s*$', review, re.M):
         out.append('review.md has no line "Verdict: accept"')

@@ -31,8 +31,8 @@
    "title": "When a review comes too late",
    "question": "When is it worth waiting for a review if the world may change while the reviewer looks?",
    "why": "An approval is about the past. The agent acts in the present, and the value of oversight lies in how much of the past still holds.",
-   "first": "Solve the two-state Markov chain with flip probability r, reviewer error q and waiting cost c for delays of one and two steps.",
-   "done": "A decision threshold for every delay, a matching optimality proof, and the static threshold recovered at r = 0."
+   "first": "Solve the two-state Markov chain with flip probability \\(r\\), reviewer error \\(q\\) and waiting cost \\(c\\) for delays of one and two steps.",
+   "done": "A decision threshold for every delay, a matching optimality proof, and the static threshold recovered at \\(r=0\\)."
   },
   {
    "repo": "teleportation",
@@ -61,7 +61,7 @@
    "title": "The price of local tests",
    "question": "How many more copies are needed to certify a state when each qubit must be measured separately and the readout is noisy?",
    "why": "Two states can differ in a way that no separate look at the parts shows quickly. The gap between local and joint tests measures how much of a state lies in its correlations.",
-   "first": "Compute the best local test of a Bell state when each readout flips with probability e.",
+   "first": "Compute the best local test of a Bell state when each readout flips with probability \\(e\\).",
    "done": "The optimal rate for Bell and GHZ states under symmetric readout noise, with a matching lower bound."
   },
   {
@@ -121,7 +121,7 @@
    "title": "Ancillas for a named state",
    "question": "Can a lower bound on the number of ancillas be proved for one explicit family of states?",
    "why": "Counting shows that almost every state is expensive to make. It does not name a single one.",
-   "first": "Express the amplitudes across a cut as a matrix and bound its rank for a graph with k ancillas.",
+   "first": "Express the amplitudes across a cut as a matrix and bound its rank for a graph with \\(k\\) ancillas.",
    "done": "An explicit family with a lower bound that grows with the number of qubits, or a proof that the rank method cannot give one."
   },
   {
@@ -129,9 +129,9 @@
    "branch": "bounded-reuse",
    "domain": "Normalisation of proofs",
    "title": "How much a proof grows when its lemmas are unfolded",
-   "question": "How large can the normal form of a term be if each variable is used at most k times?",
+   "question": "How large can the normal form of a term be if each variable is used at most \\(k\\) times?",
    "why": "A lemma compresses a proof by being used more than once. The size of the unfolded proof measures what the lemma was worth.",
-   "first": "Prove the linear bound for k = 1 and compute the worst case for k = 2 at low order.",
+   "first": "Prove the linear bound for \\(k=1\\) and compute the worst case for \\(k=2\\) at low order.",
    "done": "Matching upper and lower bounds at order two, and the known non-elementary growth recovered as the order rises."
   }
  ]

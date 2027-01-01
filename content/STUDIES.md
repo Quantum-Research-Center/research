@@ -28,6 +28,9 @@ All in `branches/<branch>/` of the project, on the branch of the same name:
 | `review.md` | the review |
 | `index.html` | the study's page, written by `studies.py page`. Do not edit |
 
+Maths is always TeX between `\(` and `\)`, in `study.json`, `framework.md`, `review.md` and the directions: every page sets it with
+MathJax. The gate refuses bare symbols such as η₂ ≤ √2. Titles are in words.
+
 A result in `study.json` has a `claim`, a `status` (`proved`, `computed`, `known`, `refuted`, `conjectured`) and its
 `evidence`: the theorem in the paper, the script in `checks/`, or the source. If the study changes a file of the project
 outside its folder, such as a claim on the map, list that file in `"touches"`.

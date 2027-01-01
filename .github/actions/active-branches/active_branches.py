@@ -15,6 +15,8 @@ from html import escape
 from pathlib import Path
 
 STAGES = {'question': 'Question', 'framework': 'Framework', 'results': 'Results', 'review': 'Under review', 'approval': 'Waiting for approval', 'merged': 'Merged'}
+MATHJAX = ('<script defer src="https://quantumresearch.center/assets/mathjax-config.js"></script>'
+           '<script defer src="https://quantumresearch.center/assets/vendor/mathjax/tex-svg.js"></script>')
 LINK = '<a href="branches/index.html">Active branches</a>'
 
 
@@ -66,6 +68,8 @@ def listing(site, found, repository):
         if missing:
             text = text.replace('<p>No active branches.</p>', '', 1)
             text, done = re.subn(r'(<div class="branches">|<main[^>]*>)', lambda m: m.group(1) + '\n'.join(missing), text, count=1)
+        if 'mathjax' not in text.lower():
+            text = text.replace('</head>', MATHJAX + '</head>', 1)
         page.write_text(text, encoding='utf-8')
         return
     style = next((f'<link rel="stylesheet" href="../{c}">' for c in ('problems/style.css', 'assets/style.css') if (site / c).is_file()),
@@ -73,7 +77,7 @@ def listing(site, found, repository):
     body = '\n'.join(entry(name, s, repository) for name, s, _ in found) or '<p>No active branches.</p>'
     page.parent.mkdir(parents=True, exist_ok=True)
     page.write_text('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-                    f'<title>Active branches</title>{style}</head>\n<body><nav class="crumbs wrap"><a href="../index.html">← Back to the project</a></nav>\n'
+                    f'<title>Active branches</title>{style}{MATHJAX}</head>\n<body><nav class="crumbs wrap"><a href="../index.html">← Back to the project</a></nav>\n'
                     '<header class="mast wrap"><h1>Active branches</h1><p class="claim">A question is open until someone can be shown the answer.</p></header>\n'
                     f'<main class="wrap page">{body}</main></body></html>\n', encoding='utf-8')
 

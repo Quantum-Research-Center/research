@@ -61,6 +61,7 @@ class ActiveBranches(unittest.TestCase):
         self.assertIn('Active branches</a>\n<span class="counts"', front)
         self.assertIn('A &lt;title&gt;', page)
         self.assertIn('Waiting for approval', page)
+        self.assertIn('mathjax', page)
         self.assertEqual((self.site / 'branches/a-study/paper.pdf').read_bytes(), b'\xff\x00')
         self.assertFalse((self.site / 'branches/a-study/link').exists())
         self.assertFalse((self.site / 'branches/other').exists())

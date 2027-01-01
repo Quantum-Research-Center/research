@@ -143,6 +143,18 @@ class Gate(unittest.TestCase):
         self.assertIn('Try &lt;three&gt; copies.', (self.place / 'index.html').read_text())
         self.assertEqual(studies.contributors(self.path, 'HEAD', 'branches/a-study'), ['T'])
 
+    def test_bare_maths_is_noticed(self):
+        self.finish()
+        (self.place / 'framework.md').write_text('## What is known\n\nThe bound \\(\\eta\\le 1\\), the code `a≤b`, and η₂ ≤ 1.\n')
+        studies.commit(self.path, 'work', '.')
+        said = [p for p in studies.gate(self.study, self.path) if 'not TeX' in p]
+        self.assertEqual(len(said), 1)
+        self.assertIn('η₂', said[0])
+        studies.write_page(self.study, self.path)
+        page = (self.place / 'index.html').read_text()
+        self.assertIn('\\(\\eta\\le 1\\)', page)
+        self.assertIn(studies.MATHJAX, page)
+
     def test_lean_gaps_are_noticed(self):
         good = "'A.b' depends on axioms: [propext, Classical.choice,\n Quot.sound]\n'A.c' does not depend on any axioms"
         self.assertIsNone(studies.lean_verdict(0, good, ['A.b', 'A.c']))
