@@ -80,3 +80,27 @@ article>.project-figure{max-width:30rem;margin:24px auto 32px}
 .research-papers li{display:flex;align-items:baseline;gap:9px;margin:0 0 10px;break-inside:avoid;line-height:1.4}
 .research-papers .dot{flex:none;width:9px;height:9px;border-radius:50%}
 @media(max-width:700px){.research-papers ul{columns:1}}
+/* Active branches: each study with its stage, its results and its last step. */
+.study-list{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,25rem),1fr));gap:24px}
+.study{margin:0;scroll-margin-top:90px}
+.study h3{margin:0 0 6px;font-size:1.3rem;line-height:1.3}
+.study>p{margin:0}
+.study>.study-project{margin-bottom:8px;font:13px/1.5 var(--sans);color:var(--muted)}
+.study-track{list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;margin:14px 0;padding:0;font:13px/1.5 var(--sans)}
+.study-track li{margin:0;color:var(--muted)}
+.study-track li::before{content:"";display:inline-block;box-sizing:border-box;width:9px;height:9px;margin-right:6px;border:1.5px solid var(--line-strong);border-radius:50%}
+.study-track .done::before{border-color:var(--blue);background:var(--blue)}
+.study-track .now{color:var(--ink);font-weight:600}
+.study-track .now::before{border-color:var(--warm);background:var(--warm)}
+.study-why,.study-last{font-size:.95rem;color:var(--ink-soft)}
+.study-results{margin:0;padding-left:1.1rem}
+.study-results li{margin:0 0 6px}
+.study>.study-last{margin-top:12px;font:13px/1.55 var(--sans);color:var(--muted)}
+.study-last time{margin-right:4px;color:var(--ink-soft)}
+.study .contribution-outputs{margin:12px 0 0}
+/* A report: its citation and its versions. */
+.report{max-width:46rem;overflow-wrap:anywhere}
+.report pre{overflow-x:auto;padding:14px 16px;border:1px solid var(--line-strong);border-radius:8px;font-size:.85rem;line-height:1.5}
+.report-versions{list-style:none;padding:0}
+.report-versions li{margin:0 0 14px}
+.report-versions code{font-size:.78rem;overflow-wrap:anywhere}

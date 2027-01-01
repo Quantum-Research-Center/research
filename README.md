@@ -24,6 +24,10 @@ of the news until 31 December 2026.
 | `scripts/citations.py`, `content/citations.json` | what each selected paper cites, from Semantic Scholar |
 | `scripts/research_map.py`, `research-map.js` | the research map at the top of the papers' page: papers at the rim, the works they share further in, by year; the most cited are named, and the panel beside it opens with an overview |
 | `projects.json` | which project repositories appear, their order and theme, and a copy of what each says about itself |
+| `content/studies.json`, `content/STUDIES.md` | the studies: one domain and one question in each project, and the procedure from question to merged paper |
+| `scripts/studies.py`, `scripts/daily_study.sh` | open, direct, check, approve, merge and publish a study's branch; the daily run. The build writes the page of active branches from each branch's `study.json` |
+| `scripts/reports.py`, `content/reports.json`, `reports/` | the reports: each merged study's paper under a permanent number, with its authors from the branch's git history, references, citing reports, versions and SWHID. Never delete a number or replace a PDF. `content/people.json` joins the git names of one person |
+| `.github/actions/active-branches/` | used by every project's Pages workflow: shows the studies on its branches on its site |
 | `project_sources.py` | reads each project's own `project.json` over that copy (see below) |
 | `project_figures.py` | the figure of each project on the front page; a project with a theme needs one |
 | `question_figures.py` | the front page's opening figure, and the figure of each question and of each student work; each needs one |

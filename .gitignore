@@ -12,6 +12,8 @@ __pycache__/
 /sitemap.xml
 /_site/
 /papers/
+/reports/reports.json
+/reports/*/cite.*
 
 # Local caches: arXiv full texts (scripts/arxiv_papers.py text).
 /.cache/

@@ -1,0 +1,138 @@
+{
+ "note": "One entry per study: a project, a domain in it, and one question. content/STUDIES.md is the procedure; scripts/studies.py works through the list in this order.",
+ "waiting": {
+  "kets": "The repository has no subject yet."
+ },
+ "studies": [
+  {
+   "repo": "measurement",
+   "branch": "second-copy",
+   "domain": "Joint measurability",
+   "title": "What a second copy buys",
+   "question": "How much sharper can incompatible qubit observables be measured together when two identical copies are available?",
+   "why": "A measurement of one copy must blur observables that do not commute. Copies relax the conflict, and how fast they do so says what kind of conflict it was.",
+   "first": "Reduce the two-copy problem to a single spin 1, where the constraint on a parent measurement is geometric.",
+   "done": "Sharp general bounds on the gain with proofs, exact values for the symmetric sets, and a check in exact arithmetic of any example that decides a published question."
+  },
+  {
+   "repo": "consciousness",
+   "branch": "order-effects",
+   "domain": "Quantum models of judgment",
+   "title": "Order effects of unsharp questions",
+   "question": "How far can the QQ equality fail when the two questions are unsharp measurements?",
+   "why": "The equality is the one parameter-free prediction of quantum models of question order. A test of it means little until we know which quantum measurements violate it.",
+   "first": "Write the QQ defect for two Lüders instruments of unsharp qubit questions and maximise it over states.",
+   "done": "The largest defect as a function of the two sharpnesses, with a measurement attaining it and a comparison with published survey data."
+  },
+  {
+   "repo": "agents",
+   "branch": "stale-review",
+   "domain": "Oversight under delay",
+   "title": "When a review comes too late",
+   "question": "When is it worth waiting for a review if the world may change while the reviewer looks?",
+   "why": "An approval is about the past. The agent acts in the present, and the value of oversight lies in how much of the past still holds.",
+   "first": "Solve the two-state Markov chain with flip probability r, reviewer error q and waiting cost c for delays of one and two steps.",
+   "done": "A decision threshold for every delay, a matching optimality proof, and the static threshold recovered at r = 0."
+  },
+  {
+   "repo": "teleportation",
+   "branch": "noisy-bits",
+   "domain": "Teleportation with imperfect communication",
+   "title": "Teleportation with unreliable classical bits",
+   "question": "How noisy may the two classical bits be before teleportation loses to a strategy without entanglement?",
+   "why": "Entanglement and communication are usually counted separately. Teleportation needs both at once, so an error in one has to be paid for in the other.",
+   "first": "Write the average fidelity for a Bell-diagonal resource and an arbitrary channel on the two bits, and optimise the corrections.",
+   "done": "The exact boundary in the plane of resource fidelity and bit error for Bell-diagonal states, with the best classical strategy under the same noise."
+  },
+  {
+   "repo": "entanglement",
+   "branch": "few-correlators",
+   "domain": "Detection of entanglement",
+   "title": "What two correlators can certify",
+   "question": "How much entanglement is guaranteed by the measured values of only two or three correlations of a pair of qubits?",
+   "why": "An experiment sees a few averages, never the state. The honest claim is the least entanglement of any state that agrees with them.",
+   "first": "Minimise the concurrence over all two-qubit states with given XX and ZZ correlations.",
+   "done": "Closed formulas for two and three correlators with states attaining them, and a proof that symmetrisation loses nothing."
+  },
+  {
+   "repo": "identity",
+   "branch": "local-certification",
+   "domain": "Certification of states",
+   "title": "The price of local tests",
+   "question": "How many more copies are needed to certify a state when each qubit must be measured separately and the readout is noisy?",
+   "why": "Two states can differ in a way that no separate look at the parts shows quickly. The gap between local and joint tests measures how much of a state lies in its correlations.",
+   "first": "Compute the best local test of a Bell state when each readout flips with probability e.",
+   "done": "The optimal rate for Bell and GHZ states under symmetric readout noise, with a matching lower bound."
+  },
+  {
+   "repo": "unitary",
+   "branch": "elimination-order",
+   "domain": "Decomposition into two-level factors",
+   "title": "The cheapest order of elimination",
+   "question": "For which unitaries does the order of elimination change the number of non-trivial two-level factors, and by how much?",
+   "why": "A general unitary hides no shortcut. A structured one does, and the order in which it is taken apart decides whether the shortcut is seen.",
+   "first": "Enumerate all elimination orders for permutations and Fourier matrices up to dimension five.",
+   "done": "The least number of factors for permutations with proof, and bounds for the Fourier matrices."
+  },
+  {
+   "repo": "impossibilities",
+   "branch": "cloning-to-measuring",
+   "domain": "Approximate no-go theorems",
+   "title": "One limit behind cloning and joint measurement",
+   "question": "Which bounds on approximate cloning follow from bounds on joint measurement alone, and which do not?",
+   "why": "A perfect copy would let every observable be measured at once, so the two impossibilities are linked. How tightly, the exact theorems do not say.",
+   "first": "Compare the shrinking factor of the best qubit cloner with the largest common sharpness of all spin observables.",
+   "done": "The implication stated as an inequality in every dimension where the joint-measurement threshold is known, with the cases where it is strict."
+  },
+  {
+   "repo": "superconducting",
+   "branch": "weak-links",
+   "domain": "Phase stiffness",
+   "title": "Weak links and the stiffness of a superconductor",
+   "question": "How much does disorder in the strength of the links lower the phase stiffness of a network of superconducting grains?",
+   "why": "Pairs may exist well above the temperature at which they act together. What fails in between is the rigidity of the phase, and rigidity is only as good as the paths that carry it.",
+   "first": "Write the stiffness at zero temperature as the conductance of a resistor network and bound it by variational currents and phases.",
+   "done": "Two-sided bounds in terms of the distribution of link strengths, sharp for a stated class of networks, checked on random lattices."
+  },
+  {
+   "repo": "asteroid",
+   "branch": "silent-shapes",
+   "domain": "Inversion of light curves",
+   "title": "Shapes that leave no trace in the light",
+   "question": "Which changes of an asteroid’s shape cannot be seen in its light curve at a given range of phase angles?",
+   "why": "We know a small body by its brightness alone. Some of its form is lost in that sum over the surface, and no patience recovers it.",
+   "first": "Expand the brightness of a convex body in spherical harmonics and find the kernel at opposition, recovering Russell’s result of 1906.",
+   "done": "The kernel for a stated scattering law as a function of phase angle, and the conditioning of what remains."
+  },
+  {
+   "repo": "foundations",
+   "branch": "conversion-distance",
+   "domain": "Distances between states",
+   "title": "Distance as the cost of conversion",
+   "question": "Which distances between quantum states arise as the least cost of turning one into the other?",
+   "why": "We usually call two states close when they are hard to tell apart. One could as well call them close when little work turns one into the other, and the two ideas need not agree.",
+   "first": "State the axioms for a cost of conversion under unitaries and compare the induced distance with the Bures angle for pure states.",
+   "done": "A characterisation for pure states, and one theorem or counterexample for mixed states."
+  },
+  {
+   "repo": "quantumexperiments",
+   "branch": "named-states",
+   "domain": "States made by photon-pair sources",
+   "title": "Ancillas for a named state",
+   "question": "Can a lower bound on the number of ancillas be proved for one explicit family of states?",
+   "why": "Counting shows that almost every state is expensive to make. It does not name a single one.",
+   "first": "Express the amplitudes across a cut as a matrix and bound its rank for a graph with k ancillas.",
+   "done": "An explicit family with a lower bound that grows with the number of qubits, or a proof that the rank method cannot give one."
+  },
+  {
+   "repo": "types",
+   "branch": "bounded-reuse",
+   "domain": "Normalisation of proofs",
+   "title": "How much a proof grows when its lemmas are unfolded",
+   "question": "How large can the normal form of a term be if each variable is used at most k times?",
+   "why": "A lemma compresses a proof by being used more than once. The size of the unfolded proof measures what the lemma was worth.",
+   "first": "Prove the linear bound for k = 1 and compute the worst case for k = 2 at low order.",
+   "done": "Matching upper and lower bounds at order two, and the known non-elementary growth recovered as the order rises."
+  }
+ ]
+}

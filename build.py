@@ -6,7 +6,8 @@
 
 Sources: research.json (the research questions by category, and the papers they cite), content/research/ (each
 question's manuscript), students.json (the students and their work), projects.json and each project's own
-project.json (project_sources.py), the figures (project_figures.py, question_figures.py), content/papers/ (the selected
+project.json (project_sources.py), the studies (content/studies.json and each study's own
+study.json, scripts/studies.py), the reports (content/reports.json, scripts/reports.py), the figures (project_figures.py, question_figures.py), content/papers/ (the selected
 arXiv papers, scripts/paper_pages.py) and places.json (the places of the quantum map each page concerns). Pages are
 built inside the site's frame (frame.py) and are not committed. qrc.json is this repository's manifest for the site:
 every page served here with its places, and the projects with the places they work on.
@@ -25,6 +26,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path[:0] = [str(ROOT), str(ROOT / 'scripts')]
 import frame  # noqa: E402
 import paper_pages  # noqa: E402
+import reports  # noqa: E402
 from asset_versions import version_assets  # noqa: E402
 from paper_lists import long_date, paper_field  # noqa: E402
 from page_template import fill  # noqa: E402
@@ -33,9 +35,10 @@ from project_sources import load_projects  # noqa: E402
 from question_figures import hero_figure, question_figure, work_figure  # noqa: E402
 from site_logo import site_logo  # noqa: E402
 from site_navigation import site_crumbs, site_navigation  # noqa: E402
+from studies import load_studies, studies_body  # noqa: E402
 
 TEMPLATE = ROOT / 'templates/reader.html.in'
-SERVED = {'.html', '.css', '.svg', '.json', '.js', '.xml'}
+SERVED = {'.html', '.css', '.svg', '.json', '.js', '.xml', '.pdf', '.bib'}
 
 
 def esc(value):
@@ -282,6 +285,21 @@ def render(book):
     outputs[source] = frame.page(source, 'Projects', 'Research projects on the assumptions and limits of quantum theory, on quantum systems, and on logic, '
                                  'agents and asteroids.', body + '</div>', '<link rel="stylesheet" href="../research.css">')
 
+    # The active branches: the studies under way in the projects' repositories (scripts/studies.py).
+    source = 'branches/index.html'
+    outputs[source] = frame.page(source, 'Active branches', 'The studies under way in the projects of the Quantum Research Center: the question of each, '
+                                 'how far it has come, and what has been shown.', studies_body(load_studies(), {p['repo']: p['title'] for p in projects['projects']}),
+                                 '<link rel="stylesheet" href="../research.css">', mathjax=True)
+
+    # The reports: finished studies under permanent numbers (scripts/reports.py).
+    numbered = reports.load()
+    wrong = reports.problems(numbered)
+    if wrong:
+        raise ValueError('; '.join(wrong))
+    written = reports.pages(numbered, f'{site}/{frame.MOUNT}')
+    for source, (title, description, body, head) in written.items():
+        outputs[source] = frame.page(source, title, description, body, head)
+
     def latest_papers():
         """The papers of the latest update, each marked with the field of the map it belongs to."""
         papers = paper_pages.latest(ROOT)
@@ -305,7 +323,8 @@ def render(book):
     pending = [p for p in in_theme(None) if p.get('status')]
     if pending:
         body += '<ul class="pending-projects">' + ''.join(project_card(p) for p in pending) + '</ul>'
-    body += ('<p class="all-projects"><a href="projects/index.html">All projects and repositories</a></p></div>' + latest_papers()
+    body += ('<p class="all-projects"><a href="projects/index.html">All projects and repositories</a> · <a href="branches/index.html">Active branches</a>'
+             + (' · <a href="reports/index.html">Reports</a>' if written else '') + '</p></div>' + latest_papers()
              + '<section class="research-questions" id="questions"><h2>Research questions</h2>'
              '<p class="research-field-summary">A theory can be exact in its predictions and still leave us unsure what it says. '
              'These questions begin where calculation is possible and understanding is not yet complete.</p>')
@@ -432,6 +451,9 @@ def remove_withdrawn(outputs):
 
 def build():
     outputs, entries, projects = render(load('research.json'))
+    cited = reports.files(reports.load(), f'{frame.shell()["site"]["url"]}/{frame.MOUNT}')
+    for name, text in cited.items():
+        (ROOT / name).write_text(text)
     check(outputs)
     for name, text in outputs.items():
         (ROOT / name).parent.mkdir(parents=True, exist_ok=True)
@@ -452,7 +474,7 @@ def publish(target, outputs):
     if target.exists():
         shutil.rmtree(target)
     files = [ROOT / name for name in (*outputs, *paper_pages.render(ROOT)[1])] + [
-        ROOT / 'research.css', ROOT / 'script.js', ROOT / 'papers.css', ROOT / 'paper-browse.js', ROOT / 'paper-review.js', ROOT / 'research-map.js', ROOT / 'qrc.json', ROOT / 'part.json', ROOT / 'sitemap.xml'] + sorted((ROOT / 'assets').glob('*'))
+        ROOT / 'research.css', ROOT / 'script.js', ROOT / 'papers.css', ROOT / 'paper-browse.js', ROOT / 'paper-review.js', ROOT / 'research-map.js', ROOT / 'qrc.json', ROOT / 'part.json', ROOT / 'sitemap.xml'] + sorted((ROOT / 'assets').glob('*')) + sorted((ROOT / 'reports').glob('*/*.*')) + [ROOT / 'reports/reports.json']
     for path in files:
         if path.is_file() and path.suffix in SERVED:
             (target / path.relative_to(ROOT)).parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,18 @@
+# Puts the work on a project's branches on its site, which is otherwise built from main alone. Every project uses this one
+# copy, in its Pages workflow, after the site is collected and before the site's bar is added:
+#   - uses: Quantum-Research-Center/research/.github/actions/active-branches@main
+#     continue-on-error: true
+#     with: {site: _site}
+name: Active branches
+description: Publish the studies on a project's branches, and the page that lists them
+inputs:
+  site:
+    description: The folder that is published
+    default: _site
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        SITE: ${{ inputs.site }}
+      run: python3 "$GITHUB_ACTION_PATH/active_branches.py" "$SITE" "$GITHUB_REPOSITORY"
