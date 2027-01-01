@@ -51,6 +51,14 @@ python3 scripts/studies.py next            # which project
 python3 scripts/studies.py open <repo>     # its branch, in ~/.local/share/qrc-studies/<repo>/<branch>
 ```
 
+`open` also shows the branches in the project's own folder beside this repository: each is `branches/<branch>/` there, a link to
+the branch's checkout, and the project's local page of active branches lists it. Git ignores the links. To refresh them, for
+instance after someone else has opened a branch, run `git fetch` in the project and then:
+
+```sh
+python3 scripts/studies.py folders <repo>  # or --all
+```
+
 Work only in that checkout. Record each step with `studies.py stage <repo> <stage> "<what happened>"`, in a sentence a
 reader of the public page can follow.
 

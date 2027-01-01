@@ -120,6 +120,31 @@ class Gate(unittest.TestCase):
         work('2', 'Ada')
         self.assertEqual(people(), ['Ada', 'Ben Claudel'])
 
+    def test_every_branch_is_a_folder_of_the_project(self):
+        studies.git(self.main, 'branch', 'loose')
+        for _ in range(2):  # a second run changes nothing
+            studies.folders('demo')
+            shown = self.main / 'branches'
+            self.assertEqual((shown / 'a-study').resolve(), self.place)
+            self.assertEqual((shown / 'loose/README.md').read_text(), 'demo\n')
+            page = (shown / 'index.html').read_text()
+            self.assertIn('href="a-study/index.html"', page)
+            self.assertIn('>loose</a>', page)
+            self.assertEqual(studies.git(self.main, 'status', '--porcelain'), '')
+        self.finish()
+        studies.approve(self.study)
+        studies.merge(self.study)
+        studies.folders('demo')
+        self.assertFalse((shown / 'a-study').is_symlink())
+        (shown / 'a-study/new.txt').write_text('new')
+        self.assertIn('a-study/new.txt', studies.git(self.main, 'status', '--porcelain'))  # a merged study is not ignored
+        self.assertTrue((shown / 'loose').is_symlink())
+
+    def test_a_working_copy_that_is_not_on_main_is_left_alone(self):
+        studies.git(self.main, 'switch', '-q', '-c', 'elsewhere')
+        self.assertIn('not on main', studies.folders('demo'))
+        self.assertFalse((self.main / 'branches').exists())
+
     def test_approval_is_for_the_study_as_it_stood(self):
         self.finish()
         studies.approve(self.study)

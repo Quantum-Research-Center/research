@@ -11,15 +11,18 @@
     python3 scripts/studies.py approve <repo>       the lead's approval of the study as it stands; only on the lead's own word
     python3 scripts/studies.py merge <repo>         run the gate, then merge into the project's local main
     python3 scripts/studies.py publish <repo>       push the branch, or main once it is merged
+    python3 scripts/studies.py folders <repo>|--all  show every branch as a folder in the project's own branches/
 
 The agenda is content/studies.json, the procedure content/STUDIES.md. A study's own record is
 branches/<branch>/study.json on its branch. The research build reads the records for the page of active branches.
 Nothing but `publish` contacts a remote for writing. The checkouts are in ~/.local/share/qrc-studies (QRC_STUDIES),
-so the working copies beside this repository are touched only by `merge`.
+so the working copies beside this repository are touched only by `merge` and by `folders`, which also runs after `open`
+and `merge`.
 """
 import argparse
 import datetime
 import functools
+import importlib.util
 import json
 import os
 import re
@@ -592,6 +595,103 @@ def publish(study):
     print('its site is being rebuilt' if run.returncode == 0 else f'its site was not rebuilt: {run.stderr.strip()}')
 
 
+# ---- every branch as a folder of the project -----------------------------------------------------------------
+
+def folders(repo):
+    """Show each branch of a project as branches/<branch>/ in its working copy on main, and list it on branches/index.html.
+
+    The folder is a link to the branch's checkout: to its own folder there, else to the whole checkout. A branch without a
+    checkout gets one. Git ignores the links, and a real folder on main is left as it is."""
+    main = ROOT.parent / repo
+    if not main.is_dir():
+        return f'{repo}: no checkout beside this repository'
+    if git(main, 'branch', '--show-current') != 'main':
+        return f'{repo}: not on main; left as it is'
+    out, ignore = main / 'branches', main / 'branches/.gitignore'
+    if git(main, 'ls-files', 'branches/.gitignore'):
+        return f'{repo}: branches/.gitignore is tracked; left as it is'
+    git(main, 'worktree', 'prune')
+    places = {}
+    for block in (git(main, 'worktree', 'list', '--porcelain') or '').split('\n\n'):
+        about = dict(line.partition(' ')[::2] for line in block.splitlines())
+        if about.get('branch'):
+            places[about['branch'].removeprefix('refs/heads/')] = Path(about['worktree'])
+    remote = set((git(main, 'for-each-ref', '--format=%(refname:lstrip=3)', 'refs/remotes/origin') or '').split()) - {'HEAD'}
+    local = set((git(main, 'for-each-ref', '--format=%(refname:lstrip=2)', 'refs/heads') or '').split())
+    names = sorted((remote | local) - {'main'})
+    ours = ignore.read_text().splitlines() if ignore.is_file() else []
+    for old in out.iterdir() if out.is_dir() else ():
+        if old.is_symlink():
+            old.unlink()
+    linked, kept = {}, []
+    for name in names:
+        slug = name.replace('/', '-')
+        if (out / slug).exists():
+            kept.append(name)
+            continue
+        if name not in places:
+            places[name] = home() / repo / slug
+            places[name].parent.mkdir(parents=True, exist_ok=True)
+            new = [str(places[name]), name] if name in local else ['--track', '-b', name, str(places[name]), f'origin/{name}']
+            git(main, 'worktree', 'add', '-q', *new)
+        own = places[name] / 'branches' / slug
+        out.mkdir(exist_ok=True)
+        (out / slug).symlink_to(own if own.is_dir() else places[name], target_is_directory=True)
+        linked[name] = slug
+    page, rules = out / 'index.html', [line for s in linked.values() for line in (f'/{s}', f'!/{s}/')]  # the link, not a real folder
+    if not git(main, 'ls-files', 'branches/index.html') and (not page.exists() or '/index.html' in ours):
+        page.unlink(missing_ok=True)
+        if names:
+            local_page(main, repo, names)
+            rules.append('/index.html')
+    if rules:
+        ignore.write_text('\n'.join(['# Written by scripts/studies.py folders, in the research repository', '/.gitignore', *rules]) + '\n')
+    elif ours:
+        ignore.unlink()
+    said = f'{repo}: ' + (', '.join([*linked, *(f'{k} (its own folder)' for k in kept)]) or 'no other branches')
+    script = main / 'build_branches.py'
+    if script.is_file():
+        if git(main, 'status', '--porcelain', '--', 'build_branches.py'):
+            said += '; build_branches.py has uncommitted changes and was not run'
+        else:
+            run = subprocess.run([sys.executable, '-B', script.name], cwd=main, capture_output=True, text=True)
+            if run.returncode:
+                said += '; its page was not refreshed: ' + (run.stderr.strip().splitlines() or ['build_branches.py failed'])[-1]
+    return said
+
+
+def local_page(main, repo, names):
+    """branches/index.html for a project whose page is otherwise made only when its site is published."""
+    spec = importlib.util.spec_from_file_location('active_branches', Path(__file__).resolve().parents[1] / '.github/actions/active-branches/active_branches.py')
+    action = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(action)
+    found, other = [], ''
+    for name in names:
+        slug = name.replace('/', '-')
+        file = main / 'branches' / slug / 'study.json'
+        if file.is_file():
+            found.append((slug, json.loads(file.read_text()), {}))
+        else:
+            other += (f'<section id="{escape(slug)}"><h2><a href="{escape(slug)}/">{escape(name)}</a></h2><p>No study on this branch.</p>'
+                      f'<p class="hint"><a href="{ORG}/{repo}/tree/{escape(name)}">Branch on GitHub</a></p></section>')
+    action.listing(main, found, f'Quantum-Research-Center/{repo}')
+    page = main / 'branches/index.html'
+    text = page.read_text(encoding='utf-8')
+    if other:
+        text = text.replace('<p>No active branches.</p>', '', 1).replace('</main>', other + '</main>', 1)
+    page.write_text(text, encoding='utf-8')
+
+
+def show_folders(repos):
+    def one(repo):
+        try:
+            return folders(repo)
+        except (OSError, ValueError, subprocess.CalledProcessError, SystemExit) as error:
+            return f'{repo}: the folders were not refreshed: {getattr(error, "stderr", None) or error}'
+    with ThreadPoolExecutor(6) as pool:
+        print('\n'.join(pool.map(one, dict.fromkeys(repos))))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     sub = parser.add_subparsers(dest='command', required=True)
@@ -600,9 +700,10 @@ def main():
     direction = sub.add_parser('direct')
     direction.add_argument('repo')
     direction.add_argument('text')
-    opening = sub.add_parser('open')
-    opening.add_argument('repo', nargs='?')
-    opening.add_argument('--all', action='store_true')
+    for name in ('open', 'folders'):
+        which = sub.add_parser(name)
+        which.add_argument('repo', nargs='?')
+        which.add_argument('--all', action='store_true')
     stage = sub.add_parser('stage')
     stage.add_argument('repo')
     stage.add_argument('stage')
@@ -621,9 +722,17 @@ def main():
     elif args.command == 'open':
         if not args.all and not args.repo:
             parser.error('open needs a repository or --all')
-        for s in load_studies() if args.all else [pick(args.repo)]:
-            if s['stage'] != 'merged':
-                open_study(s)
+        chosen = [s for s in (load_studies() if args.all else [pick(args.repo)]) if s['stage'] != 'merged']
+        for s in chosen:
+            open_study(s)
+        show_folders(s['repo'] for s in chosen)
+    elif args.command == 'folders':
+        if not args.all and not args.repo:
+            parser.error('folders needs a repository or --all')
+        repos = [s['repo'] for s in agenda()]
+        if args.repo and args.repo not in repos:
+            raise SystemExit(f'No study of {args.repo} in content/studies.json')
+        show_folders(repos if args.all else [args.repo])
     elif args.command == 'stage':
         set_stage(pick(args.repo), args.stage, args.text)
     elif args.command == 'direct':
@@ -641,6 +750,8 @@ def main():
         print('Ready to merge.')
     else:
         {'merge': merge, 'publish': publish}[args.command](pick(args.repo))
+        if args.command == 'merge':
+            show_folders([args.repo])
 
 
 if __name__ == '__main__':
