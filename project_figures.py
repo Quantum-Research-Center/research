@@ -126,7 +126,7 @@ def types():
     return (text(92, 40, 'proof', 'small') + text(264, 40, 'program', 'small')
             + tex(92, 92, r'A\to B\qquad A', 'A → B    A') + line(34, 106, 150, 106) + tex(92, 134, 'B', 'B', 'hot-label')
             + tex(264, 92, r'f:A\to B\quad a:A', 'f : A → B   a : A') + line(196, 106, 332, 106) + tex(264, 134, r'f\,a:B', 'f a : B', 'hot-label')
-            + text(172, 111, '≅', 'big'))
+            + tex(172, 111, r'\cong', '≅', 'big'))
 
 
 def agents():

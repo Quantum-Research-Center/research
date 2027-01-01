@@ -61,7 +61,8 @@ of paragraphs deriving the idea: definitions, the key identity or inequality, an
 why it works), and `transfer` (how to reuse it, including relevant assumptions or
 limits). Text fields may contain TeX: `\(...\)` inline and `\[...\]` displayed,
 rendered by the site's local MathJax bundle (macros such as `\ket`, `\bra`,
-`\ketbra`, `\braket` and `\tr` are available). In JSON every backslash is
+`\ketbra`, `\braket` and `\tr` are available). Every formula and every variable in them, the title and
+`summary_basis` included, is TeX, and validation stops at one that is not; units and numbers on their own are text. In JSON every backslash is
 doubled. Mark derivations that are not in the paper as editorial. Also supply
 `methods_source_section` and `methods_basis`. The renderer links the source to
 the paper's pinned arXiv HTML version. These sections appear on the paper's page

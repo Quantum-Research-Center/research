@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / 'scripts')]
 import arxiv_papers  # noqa: E402
 import paper_pages  # noqa: E402
-from paper_pages import tex_traps  # noqa: E402
+from tex import bare, plain, tex_traps  # noqa: E402
 
 ENTRY = '''<dt><a name='item{n}'>[{n}]</a> <a href ="/abs/{id}" title="Abstract" id="{id}">arXiv:{id}</a>
  [<a href="/pdf/{id}">pdf</a>, <a href="https://arxiv.org/html/{id}v2" title="View HTML">html</a>]</dt>
@@ -59,6 +59,17 @@ class TexTrapTests(unittest.TestCase):
 
     def test_ordinary_tex_and_paragraph_breaks_pass(self):
         self.assertEqual(tex_traps({'a': '\\(\\theta\\times\\mathbf v\\)', 'b': ['line\nnext']}), [])
+
+class PlainAndBareTests(unittest.TestCase):
+    def test_a_formula_has_a_text_form(self):
+        self.assertEqual(plain('visibility \\(1/\\sqrt{2}\\), \\(\\ket{T}^{\\otimes n}\\)'), 'visibility 1/√2, |T⟩^(⊗n)')
+        self.assertEqual(plain('\\(n^{2.25}\\) and \\(\\mathsf{VP}\\ne\\mathsf{VNP}\\)'), 'n^(2.25) and VP≠VNP')
+
+    def test_maths_outside_tex_is_found_and_ordinary_text_passes(self):
+        for text in ('exactly 9/4', 'at most n² steps', 'when p ∈ {3, 7}', 'for L ≥ 36', 'of distance d uses'):
+            self.assertTrue(bare({'a': text}), text)
+        self.assertEqual(bare({'a': 'Theorem 4(c), 24/7, a 5 m fibre, \\(n=4\\), 2026-12-31', 'url': 'x^2'}, ('url',)), [])
+
 
 class MapMoves(unittest.TestCase):
     def test_a_paper_page_shows_the_proof_move_it_shares_with_the_map(self):

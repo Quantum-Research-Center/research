@@ -257,8 +257,8 @@
     const find = document.getElementById('rmap-find'), hits = document.getElementById('rmap-hits');
     find.addEventListener('input', () => {
       const words = find.value.toLowerCase().split(/\s+/).filter(Boolean);
-      const found = words.length ? nodes.map((n, i) => [n, i]).filter(([n]) => { const t = `${n.t} ${n.w} ${n.id}`.toLowerCase(); return words.every(w => t.includes(w)); }).slice(0, 8) : [];
-      hits.replaceChildren(...found.map(([n, i]) => { const li = el('li'), b = el('button', `${plain(n.t)} (${n.d.slice(0, 4)})`); b.type = 'button'; b.onclick = () => { hits.hidden = true; find.value = ''; select(i, true); }; li.append(b); return li; }));
+      const found = words.length ? nodes.map((n, i) => [n, i]).filter(([n]) => { const t = `${n.t} ${n.u || ''} ${n.w} ${n.id}`.toLowerCase(); return words.every(w => t.includes(w)); }).slice(0, 8) : [];
+      hits.replaceChildren(...found.map(([n, i]) => { const li = el('li'), b = el('button', `${n.u || plain(n.t)} (${n.d.slice(0, 4)})`); b.type = 'button'; b.onclick = () => { hits.hidden = true; find.value = ''; select(i, true); }; li.append(b); return li; }));
       if (words.length && !found.length) hits.append(el('li', 'Nothing on the map matches.'));
       hits.hidden = !words.length;
     });

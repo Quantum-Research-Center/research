@@ -13,6 +13,7 @@ _sys.path[:0] = [str(_Path(__file__).resolve().parent), str(_Path(__file__).reso
 import frame
 from paper_lists import by_month, concerns, esc, item, long_date, month_label, places_of, relative
 from site_navigation import site_crumbs
+from tex import bare, plain, tex_traps
 
 FRONT = 'papers/index.html'
 REVIEW = 'papers/review.html'  # the editors' page: published, but linked from nowhere and kept out of search engines
@@ -39,17 +40,8 @@ def save_papers(root, data):
     for path in directory.glob('*.json'):
         if path.name != COLLECTION and path.name not in files: path.unlink()
 
-# TeX that broke published entries: a control character is an escape such as \t in \theta or \f in \frac
-# that a non-raw Python string swallowed; the others are macros the site's MathJax does not load.
-TEX_TRAPS = re.compile(r'[\x00-\x09\x0b-\x1f]|\\boldsymbol|\\lambdabar')
-
-def tex_traps(value, where=''):
-    """Each string inside a JSON value that contains a known TeX trap, as 'path: excerpt'."""
-    if isinstance(value, str):
-        m = TEX_TRAPS.search(value)
-        return [f'{where}: {value[max(0, m.start()-30):m.end()+20]!r}'] if m else []
-    items = value.items() if isinstance(value, dict) else enumerate(value) if isinstance(value, list) else ()
-    return [hit for key, item in items for hit in tex_traps(item, f'{where}.{key}' if where else str(key))]
+# What an entry holds besides text that a page shows.
+NOT_PROSE = ('url', 'authors', 'id', 'submitted', 'version', 'approved_on', 'verified_on', 'topic', 'kind', 'status')
 
 def validate(data):
     seen = set()
@@ -59,6 +51,8 @@ def validate(data):
         seen.add(p['id'])
         traps = tex_traps(p)
         if traps: raise ValueError(f'TeX trap in {p["id"]} (write entries with raw strings; use \\mathbf): '+'; '.join(traps[:3]))
+        loose = bare(p, skip=NOT_PROSE)
+        if loose: raise ValueError(f'Maths outside \\( \\) in {p["id"]}: '+'; '.join(loose[:5]))
         if p['topic'] not in TOPICS or p['status'] not in ('candidate', 'approved'):
             raise ValueError('Invalid paper topic/status')
         date.fromisoformat(p['submitted'])
@@ -174,10 +168,6 @@ def paper_page(p, newer, older, moves=None, articles=()):
         f'<section id="context" class="paper-page-section"><h2>Context &amp; limitations</h2>{context_html(p)}</section></div>{explained}'
         f'<nav class="paper-pager" aria-label="More selected papers">{pager(newer, "← Newer", "prev")}{pager(older, "Older →", "next")}</nav></article>')
 
-def plain(text):
-    # Feed readers do not typeset TeX; drop the delimiters and keep the expressions readable.
-    return re.sub(r'\\[()\[\]]', '', text)
-
 def rss(papers, site_url):
     def item(p):
         url = f'{site_url}/{frame.MOUNT}/'+paper_path(p).removesuffix('index.html')
@@ -185,7 +175,7 @@ def rss(papers, site_url):
         # program shows a paper twice.
         guid = f'{site_url}/news/'+paper_path(p).removesuffix('index.html')
         published = date.fromisoformat(p['approved_on'])
-        return (f'<item><title>{esc(p["title"])}</title><link>{url}</link><guid isPermaLink="false">{guid}</guid>'
+        return (f'<item><title>{esc(plain(p["title"]))}</title><link>{url}</link><guid isPermaLink="false">{guid}</guid>'
             f'<pubDate>{published:%a, %d %b %Y} 00:00:00 +0000</pubDate><category>{esc(TOPICS[p["topic"]])}</category>'
             f'<description>{esc(plain(p["problem"]+" "+p["result"]))}</description></item>')
     updated = max((date.fromisoformat(p['approved_on']) for p in papers), default=date(2026, 1, 1))
@@ -212,10 +202,10 @@ def article_links():
 
 def structured(paper, source, site):
     """Structured data for search engines: the page summarizes one arXiv paper, which it cites and does not claim."""
-    data = {'@context': 'https://schema.org', '@type': 'Article', 'headline': paper['title'][:110], 'description': plain(paper['problem']),
+    data = {'@context': 'https://schema.org', '@type': 'Article', 'headline': plain(paper['title'])[:110], 'description': plain(paper['problem']),
             'url': f'{site}/{frame.MOUNT}/' + source.removesuffix('index.html'), 'datePublished': paper['approved_on'], 'inLanguage': 'en',
             'publisher': {'@type': 'Organization', 'name': 'Quantum Research Center', 'url': site + '/'},
-            'citation': {'@type': 'ScholarlyArticle', 'name': paper['title'], 'url': 'https://arxiv.org/abs/' + paper['id'],
+            'citation': {'@type': 'ScholarlyArticle', 'name': plain(paper['title']), 'url': 'https://arxiv.org/abs/' + paper['id'],
                          'author': [{'@type': 'Person', 'name': name.strip()} for name in paper['authors'].split(';')]}}
     return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace('</', '<\\/') + '</script>'
 
@@ -295,6 +285,6 @@ def render(root):
     files[FEED] = rss(approved[:30], site_url)
     files[INDEX] = json.dumps({'reviewed_on': data['reviewed_on'], 'papers': [
         {'id': p['id'], 'url': paper_path(p).removeprefix('papers/'), 'title': p['title'], 'authors': p['authors'], 'topic': p['topic'],
-         'submitted': p['submitted'], 'approved_on': p['approved_on'], 'problem': p['problem'], 'result': p['result'],
+         'submitted': p['submitted'], 'approved_on': p['approved_on'], 'problem': p['problem'], 'result': p['result'], 'words': plain(' '.join([p['title'], p['problem'], p['result']])),
          'techniques': [m['technique'] for m in p['methods']]} for p in approved]}, ensure_ascii=False, indent=1)+'\n'
     return outputs, files

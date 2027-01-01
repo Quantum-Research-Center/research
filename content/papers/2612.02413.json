@@ -1,7 +1,7 @@
 {
   "id": "2612.02413",
   "topic": "computing",
-  "title": "Clifford+T circuits of depth D flatten to constant depth with fanout at width poly(n)·2^O(D²)",
+  "title": "Clifford+T circuits of depth \\(D\\) flatten to constant depth with fanout at width \\(\\mathrm{poly}(n)\\cdot2^{O(D^2)}\\)",
   "authors": "Marten Folkertsma, Florian Speelman",
   "submitted": "2026-12-01",
   "version": "v1",

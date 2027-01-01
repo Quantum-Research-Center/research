@@ -36,6 +36,7 @@ from question_figures import hero_figure, question_figure, work_figure  # noqa: 
 from site_logo import site_logo  # noqa: E402
 from site_navigation import site_crumbs, site_navigation  # noqa: E402
 from studies import load_studies, studies_body  # noqa: E402
+from tex import plain  # noqa: E402
 
 TEMPLATE = ROOT / 'templates/reader.html.in'
 SERVED = {'.html', '.css', '.svg', '.json', '.js', '.xml', '.pdf', '.bib'}
@@ -150,9 +151,9 @@ def render(book):
         description = description or (current['summary'] if current else 'Research questions in quantum science.')
         canonical = f'{site}/{frame.MOUNT}/{source.removesuffix("index.html")}'
         mathjax = frame.shell()['mathjax'].replace('{root}', prefix) if '\\(' in body or '\\[' in body or 'data-tex' in body else ''
-        plain = re.sub(r'\\[()\[\]]', '', description)
+        title, description = plain(title), plain(description)   # a tab, a search result and a card hold no formula
         social = (f'<meta property="og:type" content="website"><meta property="og:site_name" content="Quantum Research Center">'
-                  f'<meta property="og:title" content="{esc(title)} | Quantum Research Center"><meta property="og:description" content="{esc(plain)}">'
+                  f'<meta property="og:title" content="{esc(title)} | Quantum Research Center"><meta property="og:description" content="{esc(description)}">'
                   f'<meta property="og:url" content="{esc(canonical)}"><meta name="twitter:card" content="summary">')
         research_page = current and current.get('manuscript')
         outputs[source] = fill(TEMPLATE, dict(
@@ -384,8 +385,10 @@ def manifest(outputs, entries, projects):
         entry = {'href': name, 'title': title, 'kind': 'list' if name == 'index.html' else kinds.get(name, 'page')}
         if name in papers:
             p = papers[name]
-            entry.update(kind='paper', title=p['title'], id=p['id'], methods=[m['technique'] for m in p['methods']],
+            entry.update(kind='paper', title=plain(p['title']), id=p['id'], methods=[m['technique'] for m in p['methods']],
                          date=p['submitted'], lastmod=p['approved_on'])
+            if entry['title'] != p['title']:
+                entry['tex'] = p['title']   # the title as a page sets it
         if walk.get(name):
             entry['places'] = walk[name]
         pages.append(entry)

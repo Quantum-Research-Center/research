@@ -22,7 +22,7 @@
   ],
   "methods": [
     {
-      "technique": "Transversal U is controlled by triple overlaps alone",
+      "technique": "Transversal \\(U\\) is controlled by triple overlaps alone",
       "explanation": "To use a code for distillation one must know that the transversal gate preserves the code space and what it does there. For qubits the phase of \\(T^{\\otimes n}\\) involves pair and triple overlaps through inclusion–exclusion; for qutrits with the balanced lift, adding two vectors changes the exponent only through a carry that is a cubic expression, so pairs drop out.",
       "math": [
         "For \\(x,y\\in\\mathbb F_3\\) the integers \\(\\iota(x)+\\iota(y)\\) and \\(\\iota(x+y)\\) agree modulo 3, and their difference is \\(-3(x^2y+xy^2)\\) in \\(\\mathbb Z/9\\). Summing over coordinates, \\[f(b+c)=f(b)+f(c)+3\\bigl(\\tau(b,b,c)+\\tau(b,c,c)\\bigr),\\qquad\\tau(a,b,c)=\\sum_la_lb_lc_l ,\\] and \\(f(c)\\equiv\\tau(c,c,c)\\) modulo 3. Editorial check: the carry identity holds for all nine pairs \\((x,y)\\).",

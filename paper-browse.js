@@ -31,7 +31,7 @@
   }
 
   function paperText(paper) {
-    return [paper.title, paper.authors, paper.problem, paper.result, ...paper.techniques].join(' ').toLowerCase();
+    return [paper.title, paper.authors, paper.problem, paper.result, paper.words, ...paper.techniques].join(' ').toLowerCase();
   }
 
   function showEarlier(papers) {

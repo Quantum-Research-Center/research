@@ -1,7 +1,7 @@
 {
   "id": "2611.02444",
   "topic": "computing",
-  "title": "Logarithmic Bias of Zero-Noise Extrapolation under 1/f Noise",
+  "title": "Logarithmic Bias of Zero-Noise Extrapolation under \\(1/f\\) Noise",
   "authors": "Chenhui Wang; Weilong Wang; Haoran He; Ping Lv; Zheng Shan",
   "submitted": "2026-11-02",
   "version": "v1",
@@ -19,7 +19,7 @@
     "The circuit is folded into \\(r=2n+1\\) blocks \\(F,I,F,\\dots,F\\), each of duration \\(T\\), and the coloured noise continues across block boundaries. The noise enters as \\(\\lambda\\sum_\\alpha\\xi_\\alpha(t)B_\\alpha(t)\\) with stationary covariance \\(\\mathsf A_{\\alpha\\beta}C(t-s)\\). At second order, the change in the observable is an ordered double integral of a circuit kernel against \\(C\\). Markovian noise contributes a term affine in \\(r\\), because there are \\((r+1)/2\\) forward and \\((r-1)/2\\) inverse blocks.",
     "Counting block pairs exactly, the second difference \\(E(r+2)-2E(r)+E(r-2)\\) removes the affine Markovian part. What remains is the covariance integrated over delays near \\(rT\\), weighted by a fixed kernel. So curvature in \\(r\\) measures memory: white noise gives none, frozen noise a constant, exponential memory a decaying contribution, and logarithmic memory a logarithmic one.",
     "For a two-sided spectrum \\(A/|\\omega|\\) between \\(\\omega_{\\mathrm{IR}}\\) and \\(\\omega_{\\mathrm{UV}}\\), the covariance is \\(C(\\tau)=[\\mathrm{Ci}(\\omega_{\\mathrm{UV}}|\\tau|)-\\mathrm{Ci}(\\omega_{\\mathrm{IR}}|\\tau|)]/\\pi\\), logarithmic at intermediate delays. Inserting it gives \\[E(r)=E^*+\\delta+a_1r+a_2r^2+\\theta r^2\\ln r+R(r),\\] where \\(\\theta\\) is \\(\\lambda^2/2\\pi\\) times the observable's double-commutator response to the average of the integrated forward and inverse couplings. Here \\(\\delta\\) is a native offset and \\(R\\) has explicitly bounded parts from control shape, band edges and higher orders.",
-    "The response-matched estimator uses intercept weights on the design \\((1,r,r^2,r^2\\ln r)\\), on at least four odd nodes. The log-domain version, which the paper calls PE_log, applies them to \\(\\ln y_k\\). The linear version carries an exact certificate: its bias is \\(\\delta+\\sum_kw_kR(r_k)\\). In a ten-qubit Clifford kicked-Ising model, the exponential bias across 106 stabiliser predictions was almost proportional to the total \\(\\theta\\) (\\(R^2=0.997\\)), and PE_log suppressed the trend. The paper presents these as numerical illustrations, not as a guarantee for every circuit."
+    "The response-matched estimator uses intercept weights on the design \\((1,r,r^2,r^2\\ln r)\\), on at least four odd nodes. The log-domain version, which the paper calls \\(\\mathrm{PE}_{\\log}\\), applies them to \\(\\ln y_k\\). The linear version carries an exact certificate: its bias is \\(\\delta+\\sum_kw_kR(r_k)\\). In a ten-qubit Clifford kicked-Ising model, the exponential bias across 106 stabiliser predictions was almost proportional to the total \\(\\theta\\) (\\(R^2=0.997\\)), and \\(\\mathrm{PE}_{\\log}\\) suppressed the trend. The paper presents these as numerical illustrations, not as a guarantee for every circuit."
   ],
   "methods": [
     {

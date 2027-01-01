@@ -92,6 +92,8 @@ entry; do not copy the error.
   must be none.
 - `\boldsymbol` is not loaded; use `\mathbf`. The site's `\braket` takes two
   arguments; write expectation values as `\langle X\rangle`.
+- All maths is TeX, in every field: `\(n=4\)`, `\(1/2\)`, `\(10^{-14}\)`, never `n = 4`, `1e-14` or `σ²`. This holds for the
+  title and for the numerical checks in `summary_basis` too. Feeds, search and browser tabs get the text form on their own.
 - Long inline math (`\(...\)`) overflows on phones, since only display math
   (`\[...\]`) scrolls in its own box. Put any long formula in display math,
   with its punctuation inside.
@@ -112,7 +114,7 @@ about earlier ones. If the service refuses, build without it and say so in the r
 without a lineage.
 
 Validation rejects the TeX traps listed above (control characters,
-`\boldsymbol`, `\lambdabar`).
+`\boldsymbol`, `\lambdabar`) and maths outside TeX.
 If headless Chrome or Chromium is available, render each new paper page:
 
 ```sh

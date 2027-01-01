@@ -7,7 +7,7 @@
   "version": "v2",
   "kind": "Theory and numerical analysis",
   "problem": "Can quantum error-correcting codes combine high encoding rates, tolerable noise, and feasible neutral-atom operations?",
-  "result": "Cornucopia codes reach encoding rates just above 1/2 at distances 6 to 18 and pseudo-thresholds above 0.4% under circuit-level noise. Their 12-layer syndrome cycle is carried out by rigid moves of whole atom blocks.",
+  "result": "Cornucopia codes reach encoding rates just above \\(1/2\\) at distances 6 to 18 and pseudo-thresholds above 0.4% under circuit-level noise. Their 12-layer syndrome cycle is carried out by rigid moves of whole atom blocks.",
   "significance": "A candidate route to reducing the physical-qubit cost of fault tolerance.",
   "limitations": "Idle errors are neglected, and logical gates and real-time decoding are left open. The smallest logical error rates are extrapolations from a fitted ansatz. This is not a hardware demonstration.",
   "status": "approved",

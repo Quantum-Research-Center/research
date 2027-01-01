@@ -1,7 +1,7 @@
 {
   "id": "2612.13231",
   "topic": "information",
-  "title": "Quantum weak coin flipping with bias ε needs exp(Θ(ε^−1/2)) rounds, and logarithmic memory suffices",
+  "title": "Quantum weak coin flipping with bias \\(\\varepsilon\\) needs \\(\\exp(\\Theta(\\varepsilon^{-1/2}))\\) rounds, and logarithmic memory suffices",
   "authors": "Xingze Qiu, Jinfu Gu",
   "submitted": "2026-12-08",
   "version": "v1",

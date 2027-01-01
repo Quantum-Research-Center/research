@@ -22,13 +22,13 @@
   ],
   "methods": [
     {
-      "technique": "Reducing channel masking to state masking on the range of id − Φ",
-      "explanation": "The masking conditions are linear in the input, so they say that both marginal maps vanish on every operator of the form ρ − Φ(ρ). If that range contains all traceless operators of a subspace, the isometry would have to mask all pure states of that subspace, which the state no-masking theorem forbids.",
+      "technique": "Reducing channel masking to state masking on the range of \\(\\mathrm{id}-\\Phi\\)",
+      "explanation": "The masking conditions are linear in the input, so they say that both marginal maps vanish on every operator of the form \\(\\rho-\\Phi(\\rho)\\). If that range contains all traceless operators of a subspace, the isometry would have to mask all pure states of that subspace, which the state no-masking theorem forbids.",
       "math": [
         "Write \\(\\mathcal N(\\rho)=\\operatorname{tr}_B(M\\rho M^\\dagger)\\) and \\(\\mathcal N^c(\\rho)=\\operatorname{tr}_A(M\\rho M^\\dagger)\\). Masking means \\(\\mathcal N=\\mathcal N\\circ\\Phi\\) and \\(\\mathcal N^c=\\mathcal N^c\\circ\\Phi\\), so both vanish on \\(\\mathrm{ran}(\\mathrm{id}-\\Phi)\\). For the counterexample, \\(\\Phi(\\ket2\\!\\bra2)=\\Phi(\\ket3\\!\\bra3)=\\tfrac12(\\ket2\\!\\bra2+\\ket3\\!\\bra3)\\) and \\(\\Phi(\\ket2\\!\\bra3)=\\tfrac12(\\ket3\\!\\bra2-\\ket2\\!\\bra3)\\), so the range contains \\(\\ket2\\!\\bra2-\\ket3\\!\\bra3\\) and, with its conjugate image, \\(\\ket2\\!\\bra3\\) and \\(\\ket3\\!\\bra2\\).",
         "Editorial derivation: these span all traceless operators on \\(\\mathrm{span}\\{\\ket2,\\ket3\\}\\), so every pure state \\(\\ket\\psi\\) there has the same marginals as \\(\\tfrac12(\\ket2\\!\\bra2+\\ket3\\!\\bra3)\\) on both sides. An isometry masking all pure states of a qubit is impossible by the no-masking theorem of Modi and coauthors, so \\(\\Phi\\) is not maskable. A direct computation confirms that \\(\\mathrm{id}-\\Phi\\) has rank 7 on \\(3\\times3\\) matrices, with \\(\\ket1\\!\\bra2\\) and \\(\\ket1\\!\\bra3\\) also in the range."
       ],
-      "transfer": "The same reduction, computing the range of id − Φ and checking whether it contains a full traceless block, gives a quick test of maskability for any explicit channel or family of channels, and an analogous one for hiding channels from a single party."
+      "transfer": "The same reduction, computing the range of \\(\\mathrm{id}-\\Phi\\) and checking whether it contains a full traceless block, gives a quick test of maskability for any explicit channel or family of channels, and an analogous one for hiding channels from a single party."
     },
     {
       "technique": "Splitting along fixed projectors to reach a commuting Kraus representation",

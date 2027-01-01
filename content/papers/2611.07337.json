@@ -13,7 +13,7 @@
   "status": "approved",
   "summary_basis": "Description based on the full arXiv HTML of v1, read 2026-11-06: main text, Methods (polynomial formulation, Hilbert's basis theorem, Wang tiles, non-uniform decidability, scaling of the cutoff) and the AI declaration. The cited tiling constructions [28, 39, 40] were not checked.",
   "verified_on": "2026-11-06",
-  "methods_source_section": "Methods: \"Frustration-free problem as common zeros\", \"Noetherianity and Hilbert's basis theorem\", \"Wang tiles and Turing machines\" and \"Scaling of L(d)\"",
+  "methods_source_section": "Methods: \"Frustration-free problem as common zeros\", \"Noetherianity and Hilbert's basis theorem\", \"Wang tiles and Turing machines\" and \"Scaling of \\(L(d)\\)\"",
   "methods_basis": "Based on the linked paper version. Derivations marked as editorial, and suggested uses in other problems, are editorial guidance rather than results of the paper.",
   "description": [
     "Write \\(a_L=0\\) if the \\(L\\times L\\) Hamiltonian is frustration-free and \\(a_L=1\\) otherwise. With open boundaries the sequence is monotone. If a state of the large lattice is annihilated by every bond, every eigenvector of its reduced density matrix on a smaller square is annihilated by the bonds inside it, since the terms are positive semidefinite. So the sequence is all zeros, or zeros up to a first frustrated size and ones afterwards. Finding a frustrated size proves the answer is no, but no finite search over sizes proves it is yes.",

@@ -13,6 +13,7 @@ import re
 
 import citations
 import frame
+from tex import plain  # noqa: E402
 from paper_lists import PAPER_FIELDS, field_of, places_of, relative
 
 SOURCE = 'papers/index.html'   # the page the map opens
@@ -183,7 +184,7 @@ def graph(root, papers, paper_path):
         if n['k'] == 'p':
             p = n['paper']
             out.append(dict(k='p', id=n['id'], x=n['x'], y=n['y'], f=n['f'], n=n['n'], t=p['title'], w=p['authors'], d=p['submitted'], q=p['problem'],
-                            a=p['result'], o=open_questions(p), h=relative(paper_path(p), SOURCE), z=int(not data['papers'].get(n['id'])),
+                            a=p['result'], o=open_questions(p), h=relative(paper_path(p), SOURCE), **({'u': plain(p['title'])} if '\\(' in p['title'] else {}), z=int(not data['papers'].get(n['id'])),
                             new=int(p['approved_on'] == latest)))
         else:
             url = 'https://arxiv.org/abs/' + n['arxiv'] if n['arxiv'] else 'https://doi.org/' + n['doi'] if n['doi'] else ''

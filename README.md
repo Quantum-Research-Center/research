@@ -19,6 +19,7 @@ of the news until 31 December 2026.
 | `content/papers/` | the selected arXiv papers, one JSON file each, and `_collection.json` |
 | `content/PAPERS.md`, `content/DAILY-PAPERS.md` | the procedures: curating papers, and the daily selection |
 | `scripts/paper_pages.py`, `scripts/paper_lists.py`, `papers.css`, `paper-browse.js` | the papers' pages, lists, feed and search |
+| `scripts/tex.py` | maths: the text form of a formula, for browser tabs, the feed and search, and the check that stops the build at maths outside TeX |
 | `scripts/arxiv_papers.py`, `content/arxiv-inbox.json` | fetch the latest arXiv announcement, save full texts, approve selections |
 | `scripts/paper_editor.py`, `paper-review.js` | a local page for reviewing and approving paper candidates |
 | `scripts/citations.py`, `content/citations.json` | what each selected paper cites, from Semantic Scholar |
