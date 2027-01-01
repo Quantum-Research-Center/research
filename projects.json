@@ -73,6 +73,22 @@
       ]
     },
     {
+      "title": "Quantum state vectors",
+      "repo": "kets",
+      "theme": "theory",
+      "objective": "To understand the quantum state vector itself: its canonical forms, the Schmidt decomposition and what replaces it for more than two systems.",
+      "description": "A map of the state vector, the Schmidt decomposition, canonical forms of several systems, the relation of parts and whole, and the cost of describing, preparing and learning a state, each result linked to its sources and marked as settled, partly settled or open.",
+      "question": "What is the simplest form of a quantum state, once the arbitrary choices of basis are removed?",
+      "website": true,
+      "places": [
+        "state-vectors",
+        "schmidt-decomposition",
+        "schmidt-decomposition-theorem",
+        "dur-vidal-cirac-slocc",
+        "quantum-marginal-problem"
+      ]
+    },
+    {
       "title": "Quantum measurement",
       "repo": "measurement",
       "theme": "theory",
@@ -192,11 +208,6 @@
       "description": "A structured guide by Mithilesh Kumar and Upasana Rai, with a searchable web edition generated from the book manuscript.",
       "website": true,
       "scope": "other"
-    },
-    {
-      "title": "Kets",
-      "repo": "kets",
-      "status": "In preparation"
     },
     {
       "title": "Quantum Research Center website",

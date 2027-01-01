@@ -69,6 +69,17 @@ def measurement():
             + text(100, 96, 'sharpness', 'small', 'end') + text(100, 111, 'of the other', 'small', 'end'))
 
 
+def kets():
+    # Amplitudes of two systems as a square array: local changes of basis make it diagonal, and the diagonal holds the Schmidt coefficients.
+    def grid(x0, y0, mark):
+        return ''.join(f'<rect x="{x0 + 26 * c}" y="{y0 + 26 * r}" width="26" height="26" class="{"body" if mark(r, c) else "dim"}"/>'
+                       for r in range(4) for c in range(4))
+    return (grid(30, 40, lambda r, c: True) + grid(226, 40, lambda r, c: False)
+            + ''.join(dot(239 + 26 * k, 53 + 26 * k, 'hotpt', size) for k, size in enumerate((10, 7.5, 5, 3)))
+            + arrow(146, 92, 214, 92) + text(180, 78, 'local bases', 'small')
+            + text(82, 168, 'all amplitudes', 'small') + text(278, 168, 'Schmidt coefficients', 'small hot-label'))
+
+
 def unitary():
     # The unitary group as a curved patch: a circuit is a path of allowed steps from the identity to U, the geodesic the shortest curve.
     return ('<path d="M24,150 Q100,20 336,34 Q352,110 300,176 Q160,128 24,150 Z" class="body"/>'
@@ -144,6 +155,8 @@ FIGURES = {
                       'Von Neumann’s chain. The cut between what is measured and what observes can be placed at any link.', consciousness),
     'measurement': ('A square of the sharpness of two spin components. A quarter disc inside it holds the pairs that one measurement can give; the corner where both are exact lies outside.',
                     'Two spin components at right angles can be measured together if both are blurred enough: inside the curve one measurement gives both.', measurement),
+    'kets': ('Two square arrays. The first holds all amplitudes of a state of two systems. After a change of local bases only the diagonal of the second is filled, with decreasing entries.',
+             'For two systems, a change of basis on each side leaves only the Schmidt coefficients. For three or more, no such diagonal form exists in general.', kets),
     'unitary': ('A curved surface standing for all unitary operations. A smooth curve and a path of short straight steps both lead from the identity to a point U.',
                 'Each unitary operation is a point, and a circuit is a path of allowed steps from the identity to it. How far the shortest path determines the number of gates is one of the questions.', unitary),
     'entanglement': ('Nested regions of quantum states: separable states inside the states with a positive partial transpose, inside all states.',
